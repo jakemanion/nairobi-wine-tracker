@@ -1,0 +1,12 @@
+/**
+ * Mobile v2 visual overrides.
+ * Scope everything under [data-mobile-v2] so production `/` is untouched.
+ * Prefer the same patterns as production: Tailwind utilities + inline theme
+ * colors from usePreviewTheme() / preview-colors.ts.
+ */
+
+[data-mobile-v2] {
+  /* Example:
+  --mobile-v2-card-radius: 12px;
+  */
+}
