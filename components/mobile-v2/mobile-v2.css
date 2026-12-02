@@ -4,7 +4,16 @@
  */
 
 [data-mobile-v2] {
-  /* Closed control height: 54px + 1/3. */
+  /* Fallback if a control reads the var outside the filter shell. */
+  --preview-filter-bar-control-height: 72px;
+}
+
+/*
+ * globals.css sets --preview-filter-bar-control-height on .preview-filter-panel-shell
+ * (22px / 27.5px on mobile). That overrides the inherited [data-mobile-v2] value, so
+ * re-declare it on the shell itself.
+ */
+[data-mobile-v2] .preview-filter-panel-shell {
   --preview-filter-bar-control-height: 72px;
 }
 
@@ -36,7 +45,8 @@
 }
 
 [data-mobile-v2] .preview-filter-panel-shell .mobile-v2-search-input {
-  height: var(--preview-filter-bar-control-height) !important;
+  height: 72px !important;
+  min-height: 72px !important;
   font-size: 20px !important;
   /* Kill native search chrome that can put a glyph on the right. */
   appearance: none;
@@ -58,8 +68,8 @@
 
 [data-mobile-v2] .preview-filter-panel-shell button,
 [data-mobile-v2] .preview-filter-panel-shell select {
-  height: var(--preview-filter-bar-control-height) !important;
-  min-height: var(--preview-filter-bar-control-height) !important;
+  height: 72px !important;
+  min-height: 72px !important;
 }
 
 /* Stretch multi-select triggers across their grid cell. */
@@ -71,8 +81,8 @@
   width: 100%;
   max-width: none !important;
   justify-content: space-between;
-  height: var(--preview-filter-bar-control-height) !important;
-  min-height: var(--preview-filter-bar-control-height) !important;
+  height: 72px !important;
+  min-height: 72px !important;
 }
 
 /* Sort row: select grows, reverse button stays visible. */
@@ -96,9 +106,9 @@
 }
 
 [data-mobile-v2] .preview-filter-panel-shell .mobile-v2-sort-row .mobile-v2-sort-dir {
-  flex: 0 0 var(--preview-filter-bar-control-height);
-  width: var(--preview-filter-bar-control-height) !important;
-  max-width: var(--preview-filter-bar-control-height);
+  flex: 0 0 72px;
+  width: 72px !important;
+  max-width: 72px;
 }
 
 /* Account menu opens upward from the footer. */

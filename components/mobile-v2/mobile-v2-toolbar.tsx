@@ -2,7 +2,6 @@
 
 import { useMemo, type CSSProperties, type ReactNode } from 'react'
 import { ArrowUpDown, Search } from 'lucide-react'
-import { FILTER_CONTROL_HEIGHT } from '@/components/preview/preview-toolbar-quick-filters'
 import { PreviewFilterMultiSelect } from '@/components/preview/preview-filter-multi-select'
 import { InstantTooltip } from '@/components/preview/instant-tooltip'
 import { UsageTipTarget } from '@/components/preview/usage-tip-target'
@@ -48,8 +47,13 @@ const COUNTRY_FILTER_NONE = '__none__'
 /** Previous 13px + 50%. */
 const CONTROL_FONT_SIZE = 20
 const MENU_FONT_SIZE = 20
-/** Matches --preview-filter-bar-control-height (54px + 1/3). */
-const TRIGGER_HEIGHT = 'var(--preview-filter-bar-control-height, 72px)'
+/**
+ * Explicit px — do not use FILTER_CONTROL_HEIGHT / the shared CSS var here.
+ * globals.css redefines --preview-filter-bar-control-height on
+ * .preview-filter-panel-shell to 27.5px on mobile.
+ */
+const CONTROL_HEIGHT_PX = 72
+const TRIGGER_HEIGHT = CONTROL_HEIGHT_PX
 
 const QUICK_SORT_OPTIONS: Array<{ key: SortFieldKey; label: string; dir: 'asc' | 'desc' }> = [
   { key: 'value_score', label: 'Value', dir: 'desc' },
@@ -88,7 +92,8 @@ function filterSelectStyle(colors: PreviewColors, active: boolean): CSSPropertie
   return {
     display: 'block',
     width: '100%',
-    height: FILTER_CONTROL_HEIGHT,
+    height: CONTROL_HEIGHT_PX,
+    minHeight: CONTROL_HEIGHT_PX,
     fontSize: CONTROL_FONT_SIZE,
     lineHeight: 1.2,
     padding: '0 28px 0 10px',
@@ -192,8 +197,9 @@ function MobileV2SortBar({
           aria-label="Reverse sort direction"
           className="mobile-v2-sort-dir inline-flex flex-shrink-0 items-center justify-center"
           style={{
-            height: FILTER_CONTROL_HEIGHT,
-            width: FILTER_CONTROL_HEIGHT,
+            height: CONTROL_HEIGHT_PX,
+            width: CONTROL_HEIGHT_PX,
+            minHeight: CONTROL_HEIGHT_PX,
             padding: 0,
             borderRadius: colors.panelRadius,
             cursor: 'pointer',
@@ -364,7 +370,8 @@ export function MobileV2Toolbar({
             aria-label="Search wine names and producers"
             className="mobile-v2-search-input box-border w-full leading-none focus:outline-none"
             style={{
-              height: FILTER_CONTROL_HEIGHT,
+              height: CONTROL_HEIGHT_PX,
+              minHeight: CONTROL_HEIGHT_PX,
               paddingLeft: 40,
               paddingRight: 12,
               background: colors.searchBg,
