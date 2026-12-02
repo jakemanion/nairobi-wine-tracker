@@ -223,7 +223,13 @@ export function PreviewFilterMultiSelect({
       onChange([value])
       return
     }
-    onChange(toggleOption(selected, value))
+    const next = toggleOption(selected, value)
+    // Deselecting the last specific item falls back to All (never "none selected").
+    if (exclusiveAll && next.length === 0) {
+      onSelectAll?.()
+      return
+    }
+    onChange(next)
   }
 
   function renderOption(option: FilterMultiSelectOption) {
@@ -277,7 +283,7 @@ export function PreviewFilterMultiSelect({
         }}
         onClick={toggleOpen}
       >
-        {isActive ? (
+        {isPartialSelection ? (
           <Check size={10} strokeWidth={2.5} style={{ color: colors.accent }} aria-hidden className="flex-shrink-0" />
         ) : null}
         <span className="truncate">{triggerLabel}</span>

@@ -66,6 +66,7 @@ export function PreviewToolbar({
     filters,
     resultCount,
     storeCount: filterOptions.stores.length,
+    stores: filterOptions.stores,
     grapeCount: filterOptions.grapes.length,
     countryCount: filterOptions.countries.length,
     includeMyWines: isLoggedIn,

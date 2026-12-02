@@ -4,8 +4,8 @@
  */
 
 [data-mobile-v2] {
-  /* Double the previous 27px control height. */
-  --preview-filter-bar-control-height: 54px;
+  /* Closed control height: 54px + 1/3. */
+  --preview-filter-bar-control-height: 72px;
 }
 
 [data-mobile-v2] .text-\[8px\] {

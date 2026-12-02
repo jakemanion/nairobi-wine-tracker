@@ -24,12 +24,24 @@ function typeSummary(filters: WineFilters): string {
   return filters.styles.join(', ')
 }
 
-function shopsSummary(filters: WineFilters, storeCount: number): string {
+function shopsSummary(
+  filters: WineFilters,
+  storeCount: number,
+  stores: string[] = [],
+): string {
   const isAll = filters.disabledStores.length === 0
-  const selectedCount = isAll
-    ? storeCount
-    : Math.max(0, storeCount - filters.disabledStores.length)
-  return countOrAll(selectedCount, storeCount, isAll)
+  if (isAll) return 'All'
+
+  const selectedNames =
+    stores.length > 0
+      ? stores.filter((store) => !filters.disabledStores.includes(store))
+      : []
+
+  if (selectedNames.length > 0) return selectedNames.join(', ')
+
+  const selectedCount = Math.max(0, storeCount - filters.disabledStores.length)
+  if (selectedCount === 0) return 'none'
+  return countOrAll(selectedCount, storeCount, false)
 }
 
 function grapesSummary(filters: WineFilters, grapeCount: number): string {
@@ -59,6 +71,7 @@ export function buildListStateSummaryParts({
   filters,
   resultCount,
   storeCount = 0,
+  stores = [],
   grapeCount = 0,
   countryCount = 0,
   includeMyWines = false,
@@ -67,6 +80,8 @@ export function buildListStateSummaryParts({
   filters: WineFilters
   resultCount: number
   storeCount?: number
+  /** When provided, partial shop filters show names instead of a count. */
+  stores?: string[]
   grapeCount?: number
   countryCount?: number
   includeMyWines?: boolean
@@ -83,7 +98,7 @@ export function buildListStateSummaryParts({
 
   parts.push(
     `Type: ${typeSummary(filters)}`,
-    `Shops: ${shopsSummary(filters, storeCount)}`,
+    `Shops: ${shopsSummary(filters, storeCount, stores)}`,
   )
 
   const priceMax = filters.priceMax.trim()
