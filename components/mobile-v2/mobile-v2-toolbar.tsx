@@ -45,7 +45,9 @@ type MobileV2ToolbarProps = {
 
 const GRAPE_FILTER_NONE = '__none__'
 const COUNTRY_FILTER_NONE = '__none__'
-const CONTROL_FONT_SIZE = 13
+/** Previous 13px + 50%. */
+const CONTROL_FONT_SIZE = 20
+const MENU_FONT_SIZE = 20
 
 const QUICK_SORT_OPTIONS: Array<{ key: SortFieldKey; label: string; dir: 'asc' | 'desc' }> = [
   { key: 'value_score', label: 'Value', dir: 'desc' },
@@ -384,6 +386,7 @@ export function MobileV2Toolbar({
             onChange={applyStyleSelection}
             onSelectAll={() => updateFilters({ styles: [] })}
             selectAllLabel="All"
+            menuFontSize={MENU_FONT_SIZE}
           />
         </GridCell>
 
@@ -399,6 +402,7 @@ export function MobileV2Toolbar({
               onChange={applyShopSelection}
               onSelectAll={() => updateFilters({ disabledStores: [] })}
               selectAllLabel="All"
+              menuFontSize={MENU_FONT_SIZE}
             />
           ) : (
             <select disabled aria-label="Shop" style={filterSelectStyle(colors, false)}>
@@ -456,6 +460,7 @@ export function MobileV2Toolbar({
             onChange={applyGrapeSelection}
             onSelectAll={() => updateFilters({ grapes: [] })}
             selectAllLabel="All"
+            menuFontSize={MENU_FONT_SIZE}
           />
         </GridCell>
 
@@ -470,6 +475,7 @@ export function MobileV2Toolbar({
             onChange={applyCountrySelection}
             onSelectAll={() => updateFilters({ regions: [] })}
             selectAllLabel="All"
+            menuFontSize={MENU_FONT_SIZE}
           />
         </GridCell>
 

@@ -48,9 +48,6 @@ import {
   normalizeSearchText,
 } from '@/lib/wine-search'
 
-/** Always-reserved return-to-filters row height (avoids sticky jitter). */
-const FILTER_RETURN_ROW_HEIGHT_PX = 56
-
 type DisplayWineRow = WineRow & { valueScore: number | null }
 
 /** Phone-width content; desktop route wraps this in a device frame. */
@@ -269,112 +266,113 @@ export function MobileV2WineList({
       data-visual-style={visualStyle}
       style={{ background: colors.pageBg }}
     >
-      <div
-        ref={chromeRef}
-        className="fixed top-0 left-0 right-0 z-50"
-        style={{
-          background: colors.pageBg,
-          borderBottom: `1px solid ${colors.headerBorder}`,
-          boxShadow: colors.headerShadow,
-        }}
-      >
-        <header
+      <div className="fixed top-0 left-0 right-0 z-50">
+        {/* Measured separately so the return-to-filters strip can hide without layout jitter. */}
+        <div
+          ref={chromeRef}
           style={{
-            background: colors.headerBg,
-            borderBottom: `1px solid ${colors.headerBorder}`,
+            background: colors.pageBg,
+            borderBottom: filtersOffscreen ? undefined : `1px solid ${colors.headerBorder}`,
+            boxShadow: filtersOffscreen ? undefined : colors.headerShadow,
           }}
         >
-          <div
-            className="mx-auto flex items-center justify-between gap-3 px-3 py-3"
-            style={{ maxWidth: MOBILE_V2_CONTENT_MAX_WIDTH }}
+          <header
+            style={{
+              background: colors.headerBg,
+              borderBottom: `1px solid ${colors.headerBorder}`,
+            }}
           >
-            <div className="flex min-w-0 flex-1 items-center gap-2.5">
-              <BrandLogo height={40} />
-              <div className="min-w-0">
-                <div className="flex min-w-0 items-center gap-2">
-                  <h1
-                    className="truncate font-semibold leading-none"
-                    style={{
-                      color: colors.headerTitle,
-                      fontFamily: colors.headingFont,
-                      fontSize: 21,
-                    }}
+            <div
+              className="mx-auto flex items-center justify-between gap-3 px-3 py-3"
+              style={{ maxWidth: MOBILE_V2_CONTENT_MAX_WIDTH }}
+            >
+              <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                <BrandLogo height={40} />
+                <div className="min-w-0">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <h1
+                      className="truncate font-semibold leading-none"
+                      style={{
+                        color: colors.headerTitle,
+                        fontFamily: colors.headingFont,
+                        fontSize: 21,
+                      }}
+                    >
+                      WineDiviner: Nairobi
+                    </h1>
+                    {isAdmin ? <AdminVersionBadge colors={colors} /> : null}
+                  </div>
+                  <p
+                    className="mt-1 truncate leading-snug"
+                    style={{ color: colors.headerSub, fontSize: 13 }}
                   >
-                    WineDiviner: Nairobi
-                  </h1>
-                  {isAdmin ? <AdminVersionBadge colors={colors} /> : null}
+                    Find Nairobi&apos;s best bottles for your budget
+                  </p>
                 </div>
-                <p
-                  className="mt-1 truncate leading-snug"
-                  style={{ color: colors.headerSub, fontSize: 13 }}
-                >
-                  Find Nairobi&apos;s best bottles for your budget
-                </p>
+              </div>
+              <div className="flex flex-shrink-0 items-center">
+                <UsageTipsToggle colors={colors} />
               </div>
             </div>
-            <div className="flex flex-shrink-0 items-center">
-              <UsageTipsToggle colors={colors} />
-            </div>
-          </div>
-        </header>
+          </header>
 
-        {/* Height is always reserved so show/hide never shifts layout (no jitter). */}
-        <div
-          className="mx-auto flex flex-col items-center justify-center gap-1 px-3"
-          style={{
-            maxWidth: MOBILE_V2_CONTENT_MAX_WIDTH,
-            height: FILTER_RETURN_ROW_HEIGHT_PX,
-            visibility: filtersOffscreen ? 'visible' : 'hidden',
-            pointerEvents: filtersOffscreen ? 'auto' : 'none',
-          }}
-          aria-hidden={!filtersOffscreen}
-        >
-          <button
-            type="button"
-            onClick={scrollToFilters}
-            className="inline-flex items-center gap-1.5"
-            tabIndex={filtersOffscreen ? 0 : -1}
-            style={{
-              height: 30,
-              padding: '0 10px',
-              fontSize: 13,
-              lineHeight: 1.2,
-              borderRadius: colors.panelRadius,
-              cursor: 'pointer',
-              fontFamily: 'var(--font-dm-sans), sans-serif',
-              background: activeFilterCount > 0 ? '#ffffff' : colors.buttonBg,
-              border: `1px solid ${
-                activeFilterCount > 0 ? colors.accent : colors.buttonBorder
-              }`,
-              color: colors.summaryStrong,
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <SlidersHorizontal size={16} strokeWidth={2} aria-hidden />
-            Back up to filters
-            {activeFilterCount > 0 ? (
-              <span aria-hidden style={{ color: colors.accent, fontWeight: 700 }}>
-                {activeFilterCount}
-              </span>
-            ) : null}
-          </button>
-          <p
-            className="m-0 w-full min-w-0 truncate text-center"
-            title={filterSummaryText}
-            style={{
-              color: colors.summaryText,
-              fontFamily: 'var(--font-dm-sans), sans-serif',
-              fontSize: 11,
-              lineHeight: 1.2,
-            }}
-          >
-            {filterSummaryText}
-          </p>
+          <MobileMyWineMarkToastSlot maxWidth={MOBILE_V2_CONTENT_MAX_WIDTH} />
+          {!isLoggedIn ? (
+            <MobileLoginPromptToastSlot maxWidth={MOBILE_V2_CONTENT_MAX_WIDTH} />
+          ) : null}
         </div>
 
-        <MobileMyWineMarkToastSlot maxWidth={MOBILE_V2_CONTENT_MAX_WIDTH} />
-        {!isLoggedIn ? (
-          <MobileLoginPromptToastSlot maxWidth={MOBILE_V2_CONTENT_MAX_WIDTH} />
+        {filtersOffscreen ? (
+          <div
+            className="mx-auto flex flex-col items-center justify-center gap-1 px-3 py-2"
+            style={{
+              maxWidth: MOBILE_V2_CONTENT_MAX_WIDTH,
+              background: colors.pageBg,
+              borderBottom: `1px solid ${colors.headerBorder}`,
+              boxShadow: colors.headerShadow,
+            }}
+          >
+            <button
+              type="button"
+              onClick={scrollToFilters}
+              className="inline-flex items-center gap-1.5"
+              style={{
+                height: 30,
+                padding: '0 10px',
+                fontSize: 13,
+                lineHeight: 1.2,
+                borderRadius: colors.panelRadius,
+                cursor: 'pointer',
+                fontFamily: 'var(--font-dm-sans), sans-serif',
+                background: activeFilterCount > 0 ? '#ffffff' : colors.buttonBg,
+                border: `1px solid ${
+                  activeFilterCount > 0 ? colors.accent : colors.buttonBorder
+                }`,
+                color: colors.summaryStrong,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <SlidersHorizontal size={16} strokeWidth={2} aria-hidden />
+              Back up to filters
+              {activeFilterCount > 0 ? (
+                <span aria-hidden style={{ color: colors.accent, fontWeight: 700 }}>
+                  {activeFilterCount}
+                </span>
+              ) : null}
+            </button>
+            <p
+              className="m-0 w-full min-w-0 truncate text-center"
+              title={filterSummaryText}
+              style={{
+                color: colors.summaryText,
+                fontFamily: 'var(--font-dm-sans), sans-serif',
+                fontSize: 11,
+                lineHeight: 1.2,
+              }}
+            >
+              {filterSummaryText}
+            </p>
+          </div>
         ) : null}
       </div>
 

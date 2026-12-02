@@ -24,16 +24,20 @@
   font-size: 15px !important;
 }
 
-/* Keep filter controls + search the same height/type size. */
+/* Keep filter controls + search the same height/type size (+50% from 13px). */
 [data-mobile-v2] .preview-filter-panel-shell button,
 [data-mobile-v2] .preview-filter-panel-shell select,
 [data-mobile-v2] .preview-filter-panel-shell span {
-  font-size: 13px !important;
+  font-size: 20px !important;
+}
+
+[data-mobile-v2] .preview-filter-panel-shell option {
+  font-size: 20px;
 }
 
 [data-mobile-v2] .preview-filter-panel-shell .mobile-v2-search-input {
   height: var(--preview-filter-bar-control-height) !important;
-  font-size: 13px !important;
+  font-size: 20px !important;
   /* Kill native search chrome that can put a glyph on the right. */
   appearance: none;
   -webkit-appearance: none;

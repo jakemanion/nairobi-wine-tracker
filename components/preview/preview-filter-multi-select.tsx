@@ -46,6 +46,8 @@ type PreviewFilterMultiSelectProps = {
   onSelectAll?: () => void
   /** Trigger label when All is selected. Defaults to `${label}: ${selectAllLabel}`. */
   allSelectedLabel?: string
+  /** Font size for menu options / empty state (default 10). */
+  menuFontSize?: number
 }
 
 function toggleOption(selected: string[], value: string): string[] {
@@ -94,6 +96,7 @@ export function PreviewFilterMultiSelect({
   selectAllActive = false,
   onSelectAll,
   allSelectedLabel,
+  menuFontSize = 10,
 }: PreviewFilterMultiSelectProps) {
   const [open, setOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
@@ -171,8 +174,8 @@ export function PreviewFilterMultiSelect({
     display: 'flex',
     alignItems: 'center',
     gap: 6,
-    padding: '4px 8px',
-    fontSize: 10,
+    padding: menuFontSize > 12 ? '8px 10px' : '4px 8px',
+    fontSize: menuFontSize,
     color: colors.summaryStrong,
     fontFamily: 'var(--font-dm-sans), sans-serif',
     cursor: 'pointer',
@@ -180,7 +183,7 @@ export function PreviewFilterMultiSelect({
 
   const groupHeadingStyle: CSSProperties = {
     padding: '6px 8px 2px',
-    fontSize: 9,
+    fontSize: Math.max(9, Math.round(menuFontSize * 0.85)),
     fontWeight: 600,
     letterSpacing: '0.06em',
     textTransform: 'uppercase',
@@ -305,12 +308,21 @@ export function PreviewFilterMultiSelect({
 
       {mounted && open
         ? createPortal(
-            <div ref={panelRef} role="listbox" aria-multiselectable style={panelStyle}>
+            <div
+              ref={panelRef}
+              role="listbox"
+              aria-multiselectable
+              style={{
+                ...panelStyle,
+                maxHeight: menuFontSize > 12 ? PANEL_MAX_HEIGHT * 1.4 : PANEL_MAX_HEIGHT,
+                width: menuFontSize > 12 ? Math.max(PANEL_WIDTH, 280) : PANEL_WIDTH,
+              }}
+            >
               {allOptions.length === 0 ? (
                 <p
                   className="m-0 px-2 py-1"
                   style={{
-                    fontSize: 10,
+                    fontSize: menuFontSize,
                     color: colors.muted,
                     fontFamily: 'var(--font-dm-sans), sans-serif',
                   }}
