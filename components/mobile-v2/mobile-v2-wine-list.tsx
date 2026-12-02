@@ -6,7 +6,7 @@
  * When ready, promote by wiring this (or merged styles) into app/page.tsx.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { SlidersHorizontal } from 'lucide-react'
 import { BrandLogo } from '@/components/brand-logo'
 import { AdminVersionBadge } from '@/components/preview/admin-version-badge'
@@ -32,6 +32,7 @@ import { sortWines } from '@/components/wine-table'
 import { withComputedValueScore } from '@/lib/calculate-value-score'
 import type { ValueScoreAnchor } from '@/lib/ratings/value-anchors'
 import { trackEvent } from '@/lib/analytics'
+import { buildListStateSummaryParts } from '@/lib/preview/list-state-summary'
 import {
   collectFilterOptions,
   computeListPriceBounds,
@@ -46,6 +47,9 @@ import {
   hasActiveWineSearch,
   normalizeSearchText,
 } from '@/lib/wine-search'
+
+/** Always-reserved return-to-filters row height (avoids sticky jitter). */
+const FILTER_RETURN_ROW_HEIGHT_PX = 56
 
 type DisplayWineRow = WineRow & { valueScore: number | null }
 
@@ -99,8 +103,11 @@ export function MobileV2WineList({
   const [secondarySort, setSecondarySort] = useState<SortCriterion>({ key: 'none', dir: 'asc' })
   const [shareOpen, setShareOpen] = useState(false)
   const [filtersOffscreen, setFiltersOffscreen] = useState(false)
+  const [chromeHeight, setChromeHeight] = useState(120)
   const appliedSearchNormalizedRef = useRef(normalizeSearchText(''))
+  const filtersOffscreenRef = useRef(false)
   const filterPanelRef = useRef<HTMLDivElement>(null)
+  const chromeRef = useRef<HTMLDivElement>(null)
   const filterOptions = useMemo(() => collectFilterOptions(wines), [wines])
   const priceBounds = useMemo(() => computeListPriceBounds(wines), [wines])
   const activeFilterCount = useMemo(() => countActiveFilters(filters), [filters])
@@ -118,23 +125,46 @@ export function MobileV2WineList({
     return () => window.clearTimeout(timer)
   }, [searchQuery])
 
-  useEffect(() => {
-    const node = filterPanelRef.current
-    if (!node) return
+  useLayoutEffect(() => {
+    const chrome = chromeRef.current
+    if (!chrome) return
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setFiltersOffscreen(!entry?.isIntersecting)
-      },
-      {
-        // Header is sticky; treat filters as offscreen once they clear below it.
-        rootMargin: '-64px 0px 0px 0px',
-        threshold: 0,
-      },
-    )
-    observer.observe(node)
+    const syncHeight = () => setChromeHeight(chrome.getBoundingClientRect().height)
+    syncHeight()
+    const observer = new ResizeObserver(syncHeight)
+    observer.observe(chrome)
     return () => observer.disconnect()
   }, [])
+
+  useEffect(() => {
+    const panel = filterPanelRef.current
+    if (!panel) return
+
+    const syncOffscreen = () => {
+      const chromeBottom = chromeRef.current?.getBoundingClientRect().bottom ?? chromeHeight
+      const panelRect = panel.getBoundingClientRect()
+      const fullyAbove = panelRect.bottom < chromeBottom - 8
+      const clearlyBack = panelRect.top < chromeBottom + 48 && panelRect.bottom > chromeBottom + 24
+
+      if (filtersOffscreenRef.current) {
+        if (clearlyBack) {
+          filtersOffscreenRef.current = false
+          setFiltersOffscreen(false)
+        }
+      } else if (fullyAbove) {
+        filtersOffscreenRef.current = true
+        setFiltersOffscreen(true)
+      }
+    }
+
+    syncOffscreen()
+    window.addEventListener('scroll', syncOffscreen, { passive: true })
+    window.addEventListener('resize', syncOffscreen)
+    return () => {
+      window.removeEventListener('scroll', syncOffscreen)
+      window.removeEventListener('resize', syncOffscreen)
+    }
+  }, [chromeHeight])
 
   const searchIndex = useMemo(() => createWineSearchIndex(wines), [wines])
 
@@ -187,7 +217,10 @@ export function MobileV2WineList({
   }
 
   function scrollToFilters() {
-    filterPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    const panel = filterPanelRef.current
+    if (!panel) return
+    const top = window.scrollY + panel.getBoundingClientRect().top - chromeHeight - 8
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
   }
 
   const winesById = useMemo(() => {
@@ -208,6 +241,27 @@ export function MobileV2WineList({
     secondarySort.dir,
   ].join('|')
 
+  const filterSummaryText = useMemo(
+    () =>
+      buildListStateSummaryParts({
+        filters,
+        resultCount: previewWines.length,
+        storeCount: filterOptions.stores.length,
+        grapeCount: filterOptions.grapes.length,
+        countryCount: filterOptions.countries.length,
+        includeMyWines: false,
+        searchQuery: appliedSearchQuery,
+      }).join(' · '),
+    [
+      appliedSearchQuery,
+      filterOptions.countries.length,
+      filterOptions.grapes.length,
+      filterOptions.stores.length,
+      filters,
+      previewWines.length,
+    ],
+  )
+
   const listBody = (
     <div
       className="mobile-v2 min-h-screen flex flex-col"
@@ -216,7 +270,8 @@ export function MobileV2WineList({
       style={{ background: colors.pageBg }}
     >
       <div
-        className="sticky top-0 z-50"
+        ref={chromeRef}
+        className="fixed top-0 left-0 right-0 z-50"
         style={{
           background: colors.pageBg,
           borderBottom: `1px solid ${colors.headerBorder}`,
@@ -263,47 +318,67 @@ export function MobileV2WineList({
           </div>
         </header>
 
-        {filtersOffscreen ? (
-          <div
-            className="mx-auto flex justify-center px-3 py-2"
-            style={{ maxWidth: MOBILE_V2_CONTENT_MAX_WIDTH }}
+        {/* Height is always reserved so show/hide never shifts layout (no jitter). */}
+        <div
+          className="mx-auto flex flex-col items-center justify-center gap-1 px-3"
+          style={{
+            maxWidth: MOBILE_V2_CONTENT_MAX_WIDTH,
+            height: FILTER_RETURN_ROW_HEIGHT_PX,
+            visibility: filtersOffscreen ? 'visible' : 'hidden',
+            pointerEvents: filtersOffscreen ? 'auto' : 'none',
+          }}
+          aria-hidden={!filtersOffscreen}
+        >
+          <button
+            type="button"
+            onClick={scrollToFilters}
+            className="inline-flex items-center gap-1.5"
+            tabIndex={filtersOffscreen ? 0 : -1}
+            style={{
+              height: 30,
+              padding: '0 10px',
+              fontSize: 13,
+              lineHeight: 1.2,
+              borderRadius: colors.panelRadius,
+              cursor: 'pointer',
+              fontFamily: 'var(--font-dm-sans), sans-serif',
+              background: activeFilterCount > 0 ? '#ffffff' : colors.buttonBg,
+              border: `1px solid ${
+                activeFilterCount > 0 ? colors.accent : colors.buttonBorder
+              }`,
+              color: colors.summaryStrong,
+              whiteSpace: 'nowrap',
+            }}
           >
-            <button
-              type="button"
-              onClick={scrollToFilters}
-              className="inline-flex items-center gap-1.5"
-              style={{
-                height: 30,
-                padding: '0 10px',
-                fontSize: 13,
-                lineHeight: 1.2,
-                borderRadius: colors.panelRadius,
-                cursor: 'pointer',
-                fontFamily: 'var(--font-dm-sans), sans-serif',
-                background: activeFilterCount > 0 ? '#ffffff' : colors.buttonBg,
-                border: `1px solid ${
-                  activeFilterCount > 0 ? colors.accent : colors.buttonBorder
-                }`,
-                color: colors.summaryStrong,
-                whiteSpace: 'nowrap',
-              }}
-            >
-              <SlidersHorizontal size={16} strokeWidth={2} aria-hidden />
-              Filters
-              {activeFilterCount > 0 ? (
-                <span aria-hidden style={{ color: colors.accent, fontWeight: 700 }}>
-                  {activeFilterCount}
-                </span>
-              ) : null}
-            </button>
-          </div>
-        ) : null}
+            <SlidersHorizontal size={16} strokeWidth={2} aria-hidden />
+            Back up to filters
+            {activeFilterCount > 0 ? (
+              <span aria-hidden style={{ color: colors.accent, fontWeight: 700 }}>
+                {activeFilterCount}
+              </span>
+            ) : null}
+          </button>
+          <p
+            className="m-0 w-full min-w-0 truncate text-center"
+            title={filterSummaryText}
+            style={{
+              color: colors.summaryText,
+              fontFamily: 'var(--font-dm-sans), sans-serif',
+              fontSize: 11,
+              lineHeight: 1.2,
+            }}
+          >
+            {filterSummaryText}
+          </p>
+        </div>
 
         <MobileMyWineMarkToastSlot maxWidth={MOBILE_V2_CONTENT_MAX_WIDTH} />
         {!isLoggedIn ? (
           <MobileLoginPromptToastSlot maxWidth={MOBILE_V2_CONTENT_MAX_WIDTH} />
         ) : null}
       </div>
+
+      <div aria-hidden style={{ height: chromeHeight }} />
 
       <div
         ref={filterPanelRef}

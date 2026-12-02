@@ -1,15 +1,13 @@
 'use client'
 
 import { useMemo, type CSSProperties, type ReactNode } from 'react'
-import { Search } from 'lucide-react'
-import {
-  FILTER_CONTROL_HEIGHT,
-  PreviewSortBar,
-} from '@/components/preview/preview-toolbar-quick-filters'
+import { ArrowUpDown, Search } from 'lucide-react'
+import { FILTER_CONTROL_HEIGHT } from '@/components/preview/preview-toolbar-quick-filters'
 import { PreviewFilterMultiSelect } from '@/components/preview/preview-filter-multi-select'
+import { InstantTooltip } from '@/components/preview/instant-tooltip'
 import { UsageTipTarget } from '@/components/preview/usage-tip-target'
 import { usePreviewTheme } from '@/components/preview/preview-theme-context'
-import type { SortCriterion } from '@/components/wine-filter-panel'
+import type { SortCriterion, SortFieldKey } from '@/components/wine-filter-panel'
 import {
   BEST_UNDER_PRICE_PRESETS,
   countryFilterValue,
@@ -47,8 +45,15 @@ type MobileV2ToolbarProps = {
 
 const GRAPE_FILTER_NONE = '__none__'
 const COUNTRY_FILTER_NONE = '__none__'
-/** ~2/3 of the previous 20px redesign size. */
 const CONTROL_FONT_SIZE = 13
+
+const QUICK_SORT_OPTIONS: Array<{ key: SortFieldKey; label: string; dir: 'asc' | 'desc' }> = [
+  { key: 'value_score', label: 'Value', dir: 'desc' },
+  { key: 'winery', label: 'Producer', dir: 'asc' },
+  { key: 'wine_name', label: 'Name', dir: 'asc' },
+  { key: 'store_prices', label: 'Price', dir: 'asc' },
+  { key: 'vivino_rating', label: 'Quality', dir: 'desc' },
+]
 
 const STYLE_DISPLAY_ORDER = [
   'Red',
@@ -141,6 +146,66 @@ function GridCell({ children, tipId }: { children: ReactNode; tipId?: UsageTipId
   return (
     <UsageTipTarget tipId={tipId} className="min-w-0">
       {children}
+    </UsageTipTarget>
+  )
+}
+
+function MobileV2SortBar({
+  colors,
+  primarySort,
+  onPrimarySortChange,
+  onSecondarySortChange,
+}: {
+  colors: PreviewColors
+  primarySort: SortCriterion
+  onPrimarySortChange: (next: SortCriterion) => void
+  onSecondarySortChange: (next: SortCriterion) => void
+}) {
+  return (
+    <UsageTipTarget tipId="sort-panel" className="mobile-v2-sort-row">
+      <div className="mobile-v2-sort-select-wrap">
+        <select
+          aria-label="Sort list by"
+          value={primarySort.key}
+          onChange={(event) => {
+            const key = event.target.value as SortFieldKey
+            const match = QUICK_SORT_OPTIONS.find((option) => option.key === key)
+            onPrimarySortChange({ key, dir: match?.dir ?? 'asc' })
+            onSecondarySortChange({ key: 'none', dir: 'asc' })
+          }}
+          style={filterSelectStyle(colors, true)}
+        >
+          {QUICK_SORT_OPTIONS.map((option) => (
+            <option key={option.key} value={option.key}>
+              Sort list by {option.label}
+            </option>
+          ))}
+        </select>
+      </div>
+      <InstantTooltip label="Reverse sort direction">
+        <button
+          type="button"
+          aria-label="Reverse sort direction"
+          className="mobile-v2-sort-dir inline-flex flex-shrink-0 items-center justify-center"
+          style={{
+            height: FILTER_CONTROL_HEIGHT,
+            width: FILTER_CONTROL_HEIGHT,
+            padding: 0,
+            borderRadius: colors.panelRadius,
+            cursor: 'pointer',
+            fontFamily: 'var(--font-dm-sans), sans-serif',
+            background: colors.buttonBg,
+            border: `1px solid ${colors.buttonBorder}`,
+            color: colors.buttonText,
+          }}
+          onClick={() => {
+            const reversed = primarySort.dir === 'asc' ? 'desc' : 'asc'
+            onPrimarySortChange({ ...primarySort, dir: reversed })
+          }}
+        >
+          <ArrowUpDown size={16} strokeWidth={2} />
+        </button>
+      </InstantTooltip>
     </UsageTipTarget>
   )
 }
@@ -283,17 +348,20 @@ export function MobileV2Toolbar({
       <div className="grid w-full grid-cols-2 gap-2 p-3">
         <div className="relative col-span-2 min-w-0">
           <Search
-            className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2"
-            style={{ color: colors.searchPlaceholder }}
+            aria-hidden
+            className="mobile-v2-search-icon pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2"
+            style={{ color: colors.searchPlaceholder, left: 12 }}
           />
           <input
             type="search"
             value={searchQuery}
-            placeholder="Search wine names"
-            aria-label="Search wine names"
-            className="box-border w-full pl-8 pr-2 leading-none focus:outline-none"
+            placeholder="Search wine names and producers"
+            aria-label="Search wine names and producers"
+            className="mobile-v2-search-input box-border w-full leading-none focus:outline-none"
             style={{
               height: FILTER_CONTROL_HEIGHT,
+              paddingLeft: 40,
+              paddingRight: 12,
               background: colors.searchBg,
               border: `1px solid ${colors.searchBorder}`,
               color: colors.searchText,
@@ -406,7 +474,7 @@ export function MobileV2Toolbar({
         </GridCell>
 
         <div className="col-span-2 min-w-0 pt-1">
-          <PreviewSortBar
+          <MobileV2SortBar
             colors={colors}
             primarySort={primarySort}
             onPrimarySortChange={onPrimarySortChange}

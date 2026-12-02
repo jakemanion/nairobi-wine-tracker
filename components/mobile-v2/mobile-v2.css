@@ -1,16 +1,13 @@
 /**
  * Mobile v2 visual overrides.
  * Scope everything under [data-mobile-v2] so production `/` is untouched.
- * Prefer the same patterns as production: Tailwind utilities + inline theme
- * colors from usePreviewTheme() / preview-colors.ts.
  */
 
 [data-mobile-v2] {
-  /* ~2/3 of the previous 40px redesign control height. */
-  --preview-filter-bar-control-height: 27px;
+  /* Double the previous 27px control height. */
+  --preview-filter-bar-control-height: 54px;
 }
 
-/* Was 2× production; reduced by a third → ~4/3 of production. */
 [data-mobile-v2] .text-\[8px\] {
   font-size: 11px !important;
 }
@@ -34,9 +31,25 @@
   font-size: 13px !important;
 }
 
-[data-mobile-v2] .preview-filter-panel-shell input[type='search'] {
+[data-mobile-v2] .preview-filter-panel-shell .mobile-v2-search-input {
   height: var(--preview-filter-bar-control-height) !important;
   font-size: 13px !important;
+  /* Kill native search chrome that can put a glyph on the right. */
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+[data-mobile-v2] .preview-filter-panel-shell .mobile-v2-search-input::-webkit-search-decoration,
+[data-mobile-v2] .preview-filter-panel-shell .mobile-v2-search-input::-webkit-search-cancel-button,
+[data-mobile-v2] .preview-filter-panel-shell .mobile-v2-search-input::-webkit-search-results-button,
+[data-mobile-v2] .preview-filter-panel-shell .mobile-v2-search-input::-webkit-search-results-decoration {
+  display: none;
+  -webkit-appearance: none;
+}
+
+[data-mobile-v2] .preview-filter-panel-shell .mobile-v2-search-icon {
+  left: 12px;
+  right: auto;
 }
 
 [data-mobile-v2] .preview-filter-panel-shell button,
@@ -45,7 +58,7 @@
   min-height: var(--preview-filter-bar-control-height) !important;
 }
 
-/* Stretch shared multi-select / sort triggers across their grid cell. */
+/* Stretch multi-select triggers across their grid cell. */
 [data-mobile-v2] .preview-filter-panel-shell .relative.flex-none {
   width: 100%;
 }
@@ -56,13 +69,30 @@
   justify-content: space-between;
 }
 
-[data-mobile-v2] .preview-filter-panel-shell .col-span-2 > * {
+/* Sort row: select grows, reverse button stays visible. */
+[data-mobile-v2] .preview-filter-panel-shell .mobile-v2-sort-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+[data-mobile-v2] .preview-filter-panel-shell .mobile-v2-sort-row .mobile-v2-sort-select-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+}
+
+[data-mobile-v2] .preview-filter-panel-shell .mobile-v2-sort-row select {
   width: 100%;
 }
 
-[data-mobile-v2] .preview-filter-panel-shell .col-span-2 select {
-  width: 100%;
-  flex: 1 1 auto;
+[data-mobile-v2] .preview-filter-panel-shell .mobile-v2-sort-row .mobile-v2-sort-dir {
+  flex: 0 0 var(--preview-filter-bar-control-height);
+  width: var(--preview-filter-bar-control-height) !important;
+  max-width: var(--preview-filter-bar-control-height);
 }
 
 /* Account menu opens upward from the footer. */
