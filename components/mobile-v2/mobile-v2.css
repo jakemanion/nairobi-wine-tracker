@@ -71,6 +71,8 @@
   width: 100%;
   max-width: none !important;
   justify-content: space-between;
+  height: var(--preview-filter-bar-control-height) !important;
+  min-height: var(--preview-filter-bar-control-height) !important;
 }
 
 /* Sort row: select grows, reverse button stays visible. */

@@ -48,6 +48,8 @@ type PreviewFilterMultiSelectProps = {
   allSelectedLabel?: string
   /** Font size for menu options / empty state (default 10). */
   menuFontSize?: number
+  /** Closed trigger height in px, or a CSS length (e.g. CSS var). */
+  triggerHeight?: number | string
 }
 
 function toggleOption(selected: string[], value: string): string[] {
@@ -97,6 +99,7 @@ export function PreviewFilterMultiSelect({
   onSelectAll,
   allSelectedLabel,
   menuFontSize = 10,
+  triggerHeight = TRIGGER_HEIGHT,
 }: PreviewFilterMultiSelectProps) {
   const [open, setOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
@@ -268,7 +271,8 @@ export function PreviewFilterMultiSelect({
         className="flex items-center gap-1 flex-shrink-0"
 
         style={{
-          height: TRIGGER_HEIGHT,
+          height: triggerHeight,
+          minHeight: triggerHeight,
           fontSize: TRIGGER_FONT_SIZE,
           lineHeight: 1.2,
           padding: '0 8px',
@@ -280,11 +284,18 @@ export function PreviewFilterMultiSelect({
           cursor: 'pointer',
           whiteSpace: 'nowrap',
           maxWidth: 160,
+          boxSizing: 'border-box',
         }}
         onClick={toggleOpen}
       >
         {isPartialSelection ? (
-          <Check size={10} strokeWidth={2.5} style={{ color: colors.accent }} aria-hidden className="flex-shrink-0" />
+          <Check
+            size={menuFontSize > 12 || (typeof triggerHeight === 'number' && triggerHeight >= 40) ? 16 : 10}
+            strokeWidth={2.5}
+            style={{ color: colors.accent }}
+            aria-hidden
+            className="flex-shrink-0"
+          />
         ) : null}
         <span className="truncate">{triggerLabel}</span>
         {isPartialSelection ? (

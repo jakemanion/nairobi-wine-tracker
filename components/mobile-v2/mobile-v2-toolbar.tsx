@@ -48,6 +48,8 @@ const COUNTRY_FILTER_NONE = '__none__'
 /** Previous 13px + 50%. */
 const CONTROL_FONT_SIZE = 20
 const MENU_FONT_SIZE = 20
+/** Matches --preview-filter-bar-control-height (54px + 1/3). */
+const TRIGGER_HEIGHT = 'var(--preview-filter-bar-control-height, 72px)'
 
 const QUICK_SORT_OPTIONS: Array<{ key: SortFieldKey; label: string; dir: 'asc' | 'desc' }> = [
   { key: 'value_score', label: 'Value', dir: 'desc' },
@@ -388,6 +390,7 @@ export function MobileV2Toolbar({
             onSelectAll={() => updateFilters({ styles: [] })}
             selectAllLabel="All"
             menuFontSize={MENU_FONT_SIZE}
+            triggerHeight={TRIGGER_HEIGHT}
           />
         </GridCell>
 
@@ -404,6 +407,7 @@ export function MobileV2Toolbar({
               onSelectAll={() => updateFilters({ disabledStores: [] })}
               selectAllLabel="All"
               menuFontSize={MENU_FONT_SIZE}
+              triggerHeight={TRIGGER_HEIGHT}
             />
           ) : (
             <select disabled aria-label="Shop" style={filterSelectStyle(colors, false)}>
@@ -462,6 +466,7 @@ export function MobileV2Toolbar({
             onSelectAll={() => updateFilters({ grapes: [] })}
             selectAllLabel="All"
             menuFontSize={MENU_FONT_SIZE}
+            triggerHeight={TRIGGER_HEIGHT}
           />
         </GridCell>
 
@@ -477,6 +482,7 @@ export function MobileV2Toolbar({
             onSelectAll={() => updateFilters({ regions: [] })}
             selectAllLabel="All"
             menuFontSize={MENU_FONT_SIZE}
+            triggerHeight={TRIGGER_HEIGHT}
           />
         </GridCell>
 
