@@ -1,10 +1,8 @@
 'use client'
 
-import { useMemo, type CSSProperties } from 'react'
+import { useMemo, type CSSProperties, type ReactNode } from 'react'
 import { Search } from 'lucide-react'
 import {
-  BestUnderToggles,
-  ColourStyleToggles,
   FILTER_CONTROL_HEIGHT,
   PreviewSortBar,
 } from '@/components/preview/preview-toolbar-quick-filters'
@@ -21,6 +19,7 @@ import {
 } from '@/lib/wine-filters'
 import { buildListStateSummaryParts } from '@/lib/preview/list-state-summary'
 import type { PreviewColors } from '@/lib/preview/preview-colors'
+import type { UsageTipId } from '@/lib/preview/usage-tips'
 
 type PriceBounds = {
   min: number
@@ -48,7 +47,33 @@ type MobileV2ToolbarProps = {
 
 const GRAPE_FILTER_NONE = '__none__'
 const COUNTRY_FILTER_NONE = '__none__'
-const CONTROL_FONT_SIZE = 20
+/** ~2/3 of the previous 20px redesign size. */
+const CONTROL_FONT_SIZE = 13
+
+const STYLE_DISPLAY_ORDER = [
+  'Red',
+  'White',
+  'Rosé',
+  'Sparkling',
+  'Sweet Red',
+  'Sweet White',
+  'Sweet Rosé',
+  'Desert Wine',
+] as const
+
+function sortStylesForDisplay(styles: string[]): string[] {
+  const orderIndex = new Map(
+    STYLE_DISPLAY_ORDER.map((style, index) => [style.toLowerCase(), index]),
+  )
+  return [...styles].sort((a, b) => {
+    const aIndex = orderIndex.get(a.toLowerCase())
+    const bIndex = orderIndex.get(b.toLowerCase())
+    if (aIndex != null && bIndex != null) return aIndex - bIndex
+    if (aIndex != null) return -1
+    if (bIndex != null) return 1
+    return a.localeCompare(b, undefined, { sensitivity: 'base' })
+  })
+}
 
 function filterSelectStyle(colors: PreviewColors, active: boolean): CSSProperties {
   return {
@@ -70,24 +95,6 @@ function filterSelectStyle(colors: PreviewColors, active: boolean): CSSPropertie
     appearance: 'none',
     WebkitAppearance: 'none',
     MozAppearance: 'none',
-  }
-}
-
-function chipStyle(colors: PreviewColors, active: boolean): CSSProperties {
-  return {
-    display: 'inline-flex',
-    alignItems: 'center',
-    height: FILTER_CONTROL_HEIGHT,
-    padding: '0 10px',
-    fontSize: CONTROL_FONT_SIZE,
-    lineHeight: 1.2,
-    borderRadius: colors.panelRadius,
-    cursor: 'pointer',
-    fontFamily: 'var(--font-dm-sans), sans-serif',
-    background: active ? '#ffffff' : colors.buttonBg,
-    border: `1px solid ${active ? colors.accent : colors.buttonBorder}`,
-    color: active ? colors.summaryStrong : colors.buttonText,
-    whiteSpace: 'nowrap',
   }
 }
 
@@ -129,66 +136,18 @@ function activeBestUnderPrice(filters: WineFilters, primarySort: SortCriterion):
   return isBestUnderActive(filters, primarySort, price) ? priceMax : ''
 }
 
-function ShopChipRow({
-  colors,
-  stores,
-  selected,
-  onChange,
-}: {
-  colors: PreviewColors
-  stores: string[]
-  selected: string[]
-  onChange: (stores: string[]) => void
-}) {
-  const selectedSet = new Set(selected)
-
-  function toggleShop(store: string) {
-    if (selectedSet.has(store)) {
-      onChange(selected.filter((item) => item !== store))
-      return
-    }
-    const next = [...selected, store]
-    onChange(next.length === stores.length ? [] : next)
-  }
-
+function GridCell({ children, tipId }: { children: ReactNode; tipId?: UsageTipId }) {
+  if (!tipId) return <div className="min-w-0">{children}</div>
   return (
-    <div
-      className="flex flex-nowrap items-center gap-1.5"
-      role="group"
-      aria-label="Shop"
-    >
-      <span
-        className="flex-none font-semibold"
-        style={{
-          fontSize: CONTROL_FONT_SIZE,
-          lineHeight: 1.2,
-          color: colors.buttonText,
-          fontFamily: 'var(--font-dm-sans), sans-serif',
-        }}
-      >
-        Shop:
-      </span>
-      {stores.map((store) => {
-        const isSelected = selectedSet.has(store)
-        return (
-          <button
-            key={store}
-            type="button"
-            aria-pressed={isSelected}
-            style={chipStyle(colors, isSelected)}
-            onClick={() => toggleShop(store)}
-          >
-            {store}
-          </button>
-        )
-      })}
-    </div>
+    <UsageTipTarget tipId={tipId} className="min-w-0">
+      {children}
+    </UsageTipTarget>
   )
 }
 
 /**
  * Mobile-v2 filter panel — scrolls with the wine list (not sticky).
- * Layout: search → Type/Shop/Best chip rows → Price/Grape/Country → Sort.
+ * Layout: full-width search → 2-col dropdowns → full-width sort.
  */
 export function MobileV2Toolbar({
   filters,
@@ -205,11 +164,16 @@ export function MobileV2Toolbar({
   const { colors, visualStyle } = usePreviewTheme()
   const priceMaxBound = priceBounds?.max ?? 10000
   const bestUnderValue = activeBestUnderPrice(filters, primarySort)
+  const orderedStyles = sortStylesForDisplay(filterOptions.styles)
 
   const allShopsEnabled = filters.disabledStores.length === 0
   const selectedShops = allShopsEnabled
     ? []
     : filterOptions.stores.filter((store) => !filters.disabledStores.includes(store))
+  const shopsAllSelected = allShopsEnabled
+
+  const stylesAllSelected = filters.styles.length === 0
+  const selectedStyles = stylesAllSelected ? [] : filters.styles
 
   const grapesAllSelected = filters.grapes.length === 0
   const selectedGrapes =
@@ -275,6 +239,14 @@ export function MobileV2Toolbar({
     })
   }
 
+  function applyStyleSelection(next: string[]) {
+    if (next.length === 0 || next.length === filterOptions.styles.length) {
+      updateFilters({ styles: [] })
+      return
+    }
+    updateFilters({ styles: next })
+  }
+
   function applyGrapeSelection(next: string[]) {
     if (next.length === 0) {
       updateFilters({ grapes: [GRAPE_FILTER_NONE] })
@@ -308,10 +280,10 @@ export function MobileV2Toolbar({
         boxShadow: visualStyle === 'trial' ? colors.cardShadow : undefined,
       }}
     >
-      <div className="flex w-full flex-col gap-3 p-3">
-        <div className="relative w-full min-w-0">
+      <div className="grid w-full grid-cols-2 gap-2 p-3">
+        <div className="relative col-span-2 min-w-0">
           <Search
-            className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2"
+            className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2"
             style={{ color: colors.searchPlaceholder }}
           />
           <input
@@ -319,7 +291,7 @@ export function MobileV2Toolbar({
             value={searchQuery}
             placeholder="Search wine names"
             aria-label="Search wine names"
-            className="box-border w-full pl-9 pr-2 leading-none focus:outline-none"
+            className="box-border w-full pl-8 pr-2 leading-none focus:outline-none"
             style={{
               height: FILTER_CONTROL_HEIGHT,
               background: colors.searchBg,
@@ -333,90 +305,107 @@ export function MobileV2Toolbar({
           />
         </div>
 
-        <div className="flex w-full flex-col gap-2 overflow-x-auto overscroll-x-contain">
-          <div className="flex w-max flex-col items-start gap-2">
-            <UsageTipTarget tipId="type-filter" className="flex-none">
-              <ColourStyleToggles
-                colors={colors}
-                styles={filterOptions.styles}
-                filters={filters}
-                onChange={(next) => updateFilters({ styles: next })}
-              />
-            </UsageTipTarget>
+        <GridCell tipId="type-filter">
+          <PreviewFilterMultiSelect
+            colors={colors}
+            label="Type"
+            emptyMessage="No types in list"
+            options={orderedStyles}
+            selected={selectedStyles}
+            selectAllActive={stylesAllSelected}
+            onChange={applyStyleSelection}
+            onSelectAll={() => updateFilters({ styles: [] })}
+            selectAllLabel="All"
+          />
+        </GridCell>
 
-            {filterOptions.stores.length > 0 ? (
-              <UsageTipTarget tipId="shops-filter" className="flex-none">
-                <ShopChipRow
-                  colors={colors}
-                  stores={filterOptions.stores}
-                  selected={selectedShops}
-                  onChange={applyShopSelection}
-                />
-              </UsageTipTarget>
-            ) : null}
-
-            <UsageTipTarget tipId="best-under-panel" className="flex-none">
-              <BestUnderToggles
-                colors={colors}
-                selectedPrice={bestUnderValue}
-                onSelect={applyBestUnder}
-              />
-            </UsageTipTarget>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-3 gap-2">
-          <UsageTipTarget tipId="highest-price-filter" className="min-w-0">
-            <div className="relative w-full">
-              <select
-                aria-label="Highest price"
-                value={bestUnderValue ? '' : filters.priceMax.trim() || ''}
-                onChange={(event) => updateFilters({ priceMax: event.target.value })}
-                style={filterSelectStyle(
-                  colors,
-                  Boolean(filters.priceMax.trim() && !bestUnderValue),
-                )}
-              >
-                <option value="">Price</option>
-                {buildPriceOptions(priceMaxBound).map((price) => (
-                  <option key={price} value={String(price)}>
-                    Up to {price.toLocaleString()} KSh
-                  </option>
-                ))}
-              </select>
-            </div>
-          </UsageTipTarget>
-
-          <UsageTipTarget tipId="grapes-filter" className="min-w-0">
+        <GridCell tipId="shops-filter">
+          {filterOptions.stores.length > 0 ? (
             <PreviewFilterMultiSelect
               colors={colors}
-              label="Grape"
-              emptyMessage="No grapes in list"
-              options={filterOptions.grapes}
-              selected={selectedGrapes}
-              selectAllActive={grapesAllSelected}
-              onChange={applyGrapeSelection}
-              onSelectAll={() => updateFilters({ grapes: [] })}
+              label="Shop"
+              emptyMessage="No shops in list"
+              options={filterOptions.stores}
+              selected={selectedShops}
+              selectAllActive={shopsAllSelected}
+              onChange={applyShopSelection}
+              onSelectAll={() => updateFilters({ disabledStores: [] })}
               selectAllLabel="All"
             />
-          </UsageTipTarget>
+          ) : (
+            <select disabled aria-label="Shop" style={filterSelectStyle(colors, false)}>
+              <option>Shop</option>
+            </select>
+          )}
+        </GridCell>
 
-          <UsageTipTarget tipId="countries-filter" className="min-w-0">
-            <PreviewFilterMultiSelect
-              colors={colors}
-              label="Country"
-              emptyMessage="No countries in list"
-              options={filterOptions.countries}
-              selected={selectedCountriesForUi}
-              selectAllActive={countriesAllSelected}
-              onChange={applyCountrySelection}
-              onSelectAll={() => updateFilters({ regions: [] })}
-              selectAllLabel="All"
-            />
-          </UsageTipTarget>
-        </div>
+        <GridCell tipId="best-under-panel">
+          <select
+            aria-label="Best bottles under"
+            value={bestUnderValue}
+            onChange={(event) => {
+              const value = event.target.value
+              applyBestUnder(value ? Number(value) : null)
+            }}
+            style={filterSelectStyle(colors, Boolean(bestUnderValue))}
+          >
+            <option value="">Best bottles under…</option>
+            {BEST_UNDER_PRICE_PRESETS.map((price) => (
+              <option key={price} value={String(price)}>
+                Best under {price.toLocaleString()} KSh
+              </option>
+            ))}
+          </select>
+        </GridCell>
 
-        <div className="pt-3">
+        <GridCell tipId="highest-price-filter">
+          <select
+            aria-label="Highest price"
+            value={bestUnderValue ? '' : filters.priceMax.trim() || ''}
+            onChange={(event) => updateFilters({ priceMax: event.target.value })}
+            style={filterSelectStyle(
+              colors,
+              Boolean(filters.priceMax.trim() && !bestUnderValue),
+            )}
+          >
+            <option value="">Price</option>
+            {buildPriceOptions(priceMaxBound).map((price) => (
+              <option key={price} value={String(price)}>
+                Up to {price.toLocaleString()} KSh
+              </option>
+            ))}
+          </select>
+        </GridCell>
+
+        <GridCell tipId="grapes-filter">
+          <PreviewFilterMultiSelect
+            colors={colors}
+            label="Grape"
+            emptyMessage="No grapes in list"
+            options={filterOptions.grapes}
+            selected={selectedGrapes}
+            selectAllActive={grapesAllSelected}
+            onChange={applyGrapeSelection}
+            onSelectAll={() => updateFilters({ grapes: [] })}
+            selectAllLabel="All"
+          />
+        </GridCell>
+
+        <GridCell tipId="countries-filter">
+          <PreviewFilterMultiSelect
+            colors={colors}
+            label="Country"
+            emptyMessage="No countries in list"
+            options={filterOptions.countries}
+            selected={selectedCountriesForUi}
+            selectAllActive={countriesAllSelected}
+            onChange={applyCountrySelection}
+            onSelectAll={() => updateFilters({ regions: [] })}
+            selectAllLabel="All"
+          />
+        </GridCell>
+
+        <div className="col-span-2 min-w-0 pt-1">
           <PreviewSortBar
             colors={colors}
             primarySort={primarySort}
@@ -426,12 +415,12 @@ export function MobileV2Toolbar({
         </div>
 
         <p
-          className="m-0 w-full min-w-0 text-center"
+          className="col-span-2 m-0 w-full min-w-0 text-center"
           title={summaryText}
           style={{
             color: colors.summaryText,
             fontFamily: 'var(--font-dm-sans), sans-serif',
-            fontSize: 16,
+            fontSize: 11,
             lineHeight: 1.25,
             overflowWrap: 'anywhere',
           }}

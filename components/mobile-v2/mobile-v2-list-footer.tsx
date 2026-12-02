@@ -98,7 +98,7 @@ export function MobileV2ListFooter({
           <nav aria-label="Legal and feedback" className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
             <details className="relative">
               <summary
-                className="cursor-pointer list-none text-[16px] font-semibold underline-offset-2 hover:underline [&::-webkit-details-marker]:hidden"
+                className="cursor-pointer list-none text-[13px] font-semibold underline-offset-2 hover:underline [&::-webkit-details-marker]:hidden"
                 style={linkStyle}
               >
                 Legal
@@ -116,7 +116,7 @@ export function MobileV2ListFooter({
                   <Link
                     key={link.href}
                     href={link.href}
-                    className="rounded px-2 py-1.5 text-[14px] no-underline hover:underline underline-offset-2"
+                    className="rounded px-2 py-1.5 text-[12px] no-underline hover:underline underline-offset-2"
                     style={linkStyle}
                   >
                     {link.label}
@@ -129,7 +129,7 @@ export function MobileV2ListFooter({
                 <button
                   type="button"
                   onClick={openFeedback}
-                  className="border-0 bg-transparent p-0 text-[16px] font-semibold underline-offset-2 hover:underline"
+                  className="border-0 bg-transparent p-0 text-[13px] font-semibold underline-offset-2 hover:underline"
                   style={{ ...linkStyle, cursor: 'pointer' }}
                 >
                   Feedback
