@@ -6,7 +6,63 @@
  */
 
 [data-mobile-v2] {
-  /* Example:
-  --mobile-v2-card-radius: 12px;
-  */
+  /* Roughly double common text utilities used across cards / chrome. */
+  --preview-filter-bar-control-height: 40px;
+}
+
+[data-mobile-v2] .text-\[8px\] {
+  font-size: 16px !important;
+}
+
+[data-mobile-v2] .text-\[9px\] {
+  font-size: 18px !important;
+}
+
+[data-mobile-v2] .text-\[10px\] {
+  font-size: 20px !important;
+}
+
+[data-mobile-v2] .text-\[11px\] {
+  font-size: 22px !important;
+}
+
+/* Filter chip / control labels inside shared toggle components (inline sizes). */
+[data-mobile-v2] .preview-filter-panel-shell button,
+[data-mobile-v2] .preview-filter-panel-shell select,
+[data-mobile-v2] .preview-filter-panel-shell span {
+  font-size: 20px !important;
+}
+
+[data-mobile-v2] .preview-filter-panel-shell input[type='search'] {
+  font-size: 20px !important;
+}
+
+[data-mobile-v2] .preview-filter-panel-shell button,
+[data-mobile-v2] .preview-filter-panel-shell select {
+  min-height: 40px;
+}
+
+/* Price / Grape / Country row: stretch shared multi-select triggers. */
+[data-mobile-v2] .preview-filter-panel-shell .relative.flex-none {
+  width: 100%;
+}
+
+[data-mobile-v2] .preview-filter-panel-shell .relative.flex-none > button {
+  width: 100%;
+  max-width: none !important;
+  justify-content: space-between;
+}
+
+/* Account menu opens upward from the footer. */
+[data-mobile-v2] footer .group\/user-menu > div.absolute {
+  top: auto;
+  bottom: 100%;
+  padding-top: 0;
+  padding-bottom: 0.5rem;
+}
+
+/* Always-on notes field: taller for doubled text. */
+[data-mobile-v2] input[placeholder='Your notes about this wine'] {
+  height: 44px !important;
+  font-size: 22px !important;
 }

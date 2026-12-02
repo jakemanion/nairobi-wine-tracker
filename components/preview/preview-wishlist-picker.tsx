@@ -23,6 +23,8 @@ type PreviewWishlistPickerProps = {
   showLabel?: boolean
   /** Half-size control for the mobile review rail. */
   compact?: boolean
+  /** Multiplier for compact button/icon sizes (mobile-v2 uses 2). */
+  compactScale?: number
   onReviewChange: (review: WineReview | null) => void
 }
 
@@ -109,6 +111,7 @@ export function PreviewWishlistPicker({
   panelTint = 'none',
   showLabel = true,
   compact = false,
+  compactScale = 1,
   onReviewChange,
 }: PreviewWishlistPickerProps) {
   const { colors, visualStyle } = usePreviewTheme()
@@ -119,8 +122,9 @@ export function PreviewWishlistPicker({
   const active = value === 1
   const trial = visualStyle === 'trial'
   const trialStyle = trial ? getTrialReviewControlStyle(panelTint, 'bookmark', active) : null
-  const buttonSize = compact ? 20 : 40
-  const iconSize = compact ? 12 : 24
+  const scale = compact ? Math.max(1, compactScale) : 1
+  const buttonSize = compact ? 20 * scale : 40
+  const iconSize = compact ? 12 * scale : 24
 
   async function toggle() {
     if (saving) return

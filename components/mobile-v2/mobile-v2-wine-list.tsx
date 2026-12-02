@@ -7,14 +7,11 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Share2 } from 'lucide-react'
+import { SlidersHorizontal } from 'lucide-react'
 import { BrandLogo } from '@/components/brand-logo'
-import { LoginNavLink } from '@/components/auth/login-nav-link'
-import { RegisterNavLink } from '@/components/auth/register-nav-link'
 import { AdminVersionBadge } from '@/components/preview/admin-version-badge'
-import { PreviewToolbar } from '@/components/preview/preview-toolbar'
-import { MobileLegalButton } from '@/components/preview/mobile-legal-button'
 import { MobileV2ListFooter } from '@/components/mobile-v2/mobile-v2-list-footer'
+import { MobileV2Toolbar } from '@/components/mobile-v2/mobile-v2-toolbar'
 import {
   LoginPromptToastProvider,
   MobileLoginPromptToastSlot,
@@ -23,15 +20,12 @@ import {
   MobileMyWineMarkToastSlot,
   MyWineMarkToastProvider,
 } from '@/components/preview/my-wine-mark-toast'
-import { PreviewUserMenu } from '@/components/preview/preview-user-menu'
 import { PreviewVirtualWineList } from '@/components/preview/preview-virtual-wine-list'
 import { ShareListsModal } from '@/components/preview/share-lists-modal'
 import { GettingStartedOnboarding } from '@/components/preview/getting-started-onboarding'
-import { InstantTooltip } from '@/components/preview/instant-tooltip'
 import { UsageTipsProvider } from '@/components/preview/usage-tips-context'
 import { UsageTipsToggle } from '@/components/preview/usage-tips-toggle'
 import { usePreviewTheme } from '@/components/preview/preview-theme-context'
-import { SiteFooter } from '@/components/site-footer'
 import type { SortCriterion } from '@/components/wine-filter-panel'
 import type { WineReview, WineRow } from '@/components/wine-table'
 import { sortWines } from '@/components/wine-table'
@@ -55,7 +49,6 @@ import {
 
 type DisplayWineRow = WineRow & { valueScore: number | null }
 
-const MOBILE_V2_PATH = '/mobile-v2'
 /** Phone-width content; desktop route wraps this in a device frame. */
 const MOBILE_V2_CONTENT_MAX_WIDTH = '100%'
 /** Matches analytics debounce; filters clear only when this applied search updates. */
@@ -105,7 +98,9 @@ export function MobileV2WineList({
   const [primarySort, setPrimarySort] = useState<SortCriterion>({ key: 'value_score', dir: 'desc' })
   const [secondarySort, setSecondarySort] = useState<SortCriterion>({ key: 'none', dir: 'asc' })
   const [shareOpen, setShareOpen] = useState(false)
+  const [filtersOffscreen, setFiltersOffscreen] = useState(false)
   const appliedSearchNormalizedRef = useRef(normalizeSearchText(''))
+  const filterPanelRef = useRef<HTMLDivElement>(null)
   const filterOptions = useMemo(() => collectFilterOptions(wines), [wines])
   const priceBounds = useMemo(() => computeListPriceBounds(wines), [wines])
   const activeFilterCount = useMemo(() => countActiveFilters(filters), [filters])
@@ -122,6 +117,24 @@ export function MobileV2WineList({
     }, delay)
     return () => window.clearTimeout(timer)
   }, [searchQuery])
+
+  useEffect(() => {
+    const node = filterPanelRef.current
+    if (!node) return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setFiltersOffscreen(!entry?.isIntersecting)
+      },
+      {
+        // Header is sticky; treat filters as offscreen once they clear below it.
+        rootMargin: '-64px 0px 0px 0px',
+        threshold: 0,
+      },
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
 
   const searchIndex = useMemo(() => createWineSearchIndex(wines), [wines])
 
@@ -173,6 +186,10 @@ export function MobileV2WineList({
     })
   }
 
+  function scrollToFilters() {
+    filterPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
   const winesById = useMemo(() => {
     const map = new Map<string, WineRow>()
     for (const wine of wines) {
@@ -216,80 +233,71 @@ export function MobileV2WineList({
             className="mx-auto flex items-center justify-between gap-3 px-3 py-3"
             style={{ maxWidth: MOBILE_V2_CONTENT_MAX_WIDTH }}
           >
-            <div className="flex min-w-0 flex-shrink-0 items-center gap-2.5">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5">
               <BrandLogo height={40} />
               <div className="min-w-0">
                 <div className="flex min-w-0 items-center gap-2">
                   <h1
-                    className="truncate text-base font-semibold leading-none"
-                    style={{ color: colors.headerTitle, fontFamily: colors.headingFont }}
+                    className="truncate font-semibold leading-none"
+                    style={{
+                      color: colors.headerTitle,
+                      fontFamily: colors.headingFont,
+                      fontSize: 32,
+                    }}
                   >
                     WineDiviner: Nairobi
                   </h1>
                   {isAdmin ? <AdminVersionBadge colors={colors} /> : null}
                 </div>
-                <p className="mt-1 truncate text-[10px]" style={{ color: colors.headerSub }}>
+                <p
+                  className="mt-1.5 truncate leading-snug"
+                  style={{ color: colors.headerSub, fontSize: 20 }}
+                >
                   Find Nairobi&apos;s best bottles for your budget
                 </p>
               </div>
             </div>
-            <div className="flex flex-shrink-0 items-center gap-1.5">
-              {isLoggedIn ? (
-                <>
-                  <UsageTipsToggle colors={colors} />
-                  <InstantTooltip label="Share your lists!" placement="bottom">
-                    <button
-                      type="button"
-                      aria-label="Share your lists!"
-                      className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full"
-                      style={{
-                        background: visualStyle === 'trial' ? '#FFFFFF' : colors.headerAccent,
-                        border: `1px solid ${colors.buttonBorder}`,
-                        color: visualStyle === 'trial' ? colors.headerTitle : '#FFFFFF',
-                        cursor: 'pointer',
-                      }}
-                      onClick={() => setShareOpen(true)}
-                    >
-                      <Share2 size={15} strokeWidth={2} fill="none" />
-                    </button>
-                  </InstantTooltip>
-                  <PreviewUserMenu
-                    colors={colors}
-                    theme={colors.headerNavTheme}
-                    userName={userName}
-                    userEmail={userEmail}
-                  />
-                </>
-              ) : (
-                <>
-                  <UsageTipsToggle colors={colors} />
-                  <LoginNavLink theme={colors.headerNavTheme} nextPath={MOBILE_V2_PATH} />
-                  <RegisterNavLink theme={colors.headerNavTheme} />
-                </>
-              )}
+            <div className="flex flex-shrink-0 items-center">
+              <UsageTipsToggle colors={colors} />
             </div>
           </div>
         </header>
 
-        <div
-          className="mx-auto px-3 pt-0 pb-0"
-          style={{ maxWidth: MOBILE_V2_CONTENT_MAX_WIDTH }}
-        >
-          <PreviewToolbar
-            activeFilterCount={activeFilterCount}
-            filters={filters}
-            onFiltersChange={handleFiltersChange}
-            filterOptions={filterOptions}
-            primarySort={primarySort}
-            onPrimarySortChange={handlePrimarySortChange}
-            onSecondarySortChange={setSecondarySort}
-            resultCount={previewWines.length}
-            priceBounds={priceBounds}
-            isLoggedIn={isLoggedIn}
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-          />
-        </div>
+        {filtersOffscreen ? (
+          <div
+            className="mx-auto flex justify-center px-3 py-2"
+            style={{ maxWidth: MOBILE_V2_CONTENT_MAX_WIDTH }}
+          >
+            <button
+              type="button"
+              onClick={scrollToFilters}
+              className="inline-flex items-center gap-1.5"
+              style={{
+                height: 36,
+                padding: '0 12px',
+                fontSize: 16,
+                lineHeight: 1.2,
+                borderRadius: colors.panelRadius,
+                cursor: 'pointer',
+                fontFamily: 'var(--font-dm-sans), sans-serif',
+                background: activeFilterCount > 0 ? '#ffffff' : colors.buttonBg,
+                border: `1px solid ${
+                  activeFilterCount > 0 ? colors.accent : colors.buttonBorder
+                }`,
+                color: colors.summaryStrong,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <SlidersHorizontal size={16} strokeWidth={2} aria-hidden />
+              Filters
+              {activeFilterCount > 0 ? (
+                <span aria-hidden style={{ color: colors.accent, fontWeight: 700 }}>
+                  {activeFilterCount}
+                </span>
+              ) : null}
+            </button>
+          </div>
+        ) : null}
 
         <MobileMyWineMarkToastSlot maxWidth={MOBILE_V2_CONTENT_MAX_WIDTH} />
         {!isLoggedIn ? (
@@ -297,12 +305,31 @@ export function MobileV2WineList({
         ) : null}
       </div>
 
+      <div
+        ref={filterPanelRef}
+        className="mx-auto w-full px-3 pt-3"
+        style={{ maxWidth: MOBILE_V2_CONTENT_MAX_WIDTH }}
+      >
+        <MobileV2Toolbar
+          filters={filters}
+          onFiltersChange={handleFiltersChange}
+          filterOptions={filterOptions}
+          primarySort={primarySort}
+          onPrimarySortChange={handlePrimarySortChange}
+          onSecondarySortChange={setSecondarySort}
+          resultCount={previewWines.length}
+          priceBounds={priceBounds}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+        />
+      </div>
+
       <main
         className="mx-auto flex w-full flex-1 flex-col py-5 pl-7 pr-3"
         style={{ maxWidth: MOBILE_V2_CONTENT_MAX_WIDTH, gap: listGapPx }}
       >
         {previewWines.length === 0 ? (
-          <p className="text-center text-sm py-12" style={{ color: colors.emptyText }}>
+          <p className="text-center py-12" style={{ color: colors.emptyText, fontSize: 28 }}>
             No wines match your search or filters.
           </p>
         ) : (
@@ -315,21 +342,24 @@ export function MobileV2WineList({
             gapPx={listGapPx}
             resetKey={listResetKey}
             reportedWineIds={reportedWineIdSet}
+            mobileV2
             onReviewChange={(wineId, review) =>
               setWines((current) => updateWineReview(current, wineId, review))
             }
           />
         )}
       </main>
-      {isLoggedIn ? (
-        <MobileV2ListFooter
-          colors={colors}
-          filters={filters}
-          onFiltersChange={handleFiltersChange}
-          isLoggedIn
-        />
-      ) : null}
-      <MobileLegalButton colors={colors} bottomOffsetPx={isLoggedIn ? 100 : 12} />
+
+      <MobileV2ListFooter
+        colors={colors}
+        filters={filters}
+        onFiltersChange={handleFiltersChange}
+        isLoggedIn={isLoggedIn}
+        userName={userName}
+        userEmail={userEmail}
+        onShareClick={() => setShareOpen(true)}
+      />
+
       <GettingStartedOnboarding
         filters={filters}
         onFiltersChange={handleFiltersChange}
@@ -338,7 +368,6 @@ export function MobileV2WineList({
         onPrimarySortChange={handlePrimarySortChange}
         onSecondarySortChange={setSecondarySort}
       />
-      <SiteFooter colors={colors} />
     </div>
   )
 

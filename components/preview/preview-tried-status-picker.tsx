@@ -25,6 +25,8 @@ type PreviewTriedStatusPickerProps = {
   orientation?: 'horizontal' | 'vertical'
   /** Half-size controls for the mobile review rail. */
   compact?: boolean
+  /** Multiplier for compact button/icon sizes (mobile-v2 uses 2). */
+  compactScale?: number
   onReviewChange: (review: WineReview | null) => void
 }
 
@@ -66,6 +68,7 @@ export function PreviewTriedStatusPicker({
   panelTint = 'none',
   orientation = 'horizontal',
   compact = false,
+  compactScale = 1,
   onReviewChange,
 }: PreviewTriedStatusPickerProps) {
   const { colors, visualStyle } = usePreviewTheme()
@@ -74,8 +77,9 @@ export function PreviewTriedStatusPicker({
   const [error, setError] = useState<string | null>(null)
   const value = normalizeTriedStatus(review?.tried_status)
   const trial = visualStyle === 'trial'
-  const buttonSize = compact ? 20 : 28
-  const iconSize = compact ? 12 : 15
+  const scale = compact ? Math.max(1, compactScale) : 1
+  const buttonSize = compact ? 20 * scale : 28
+  const iconSize = compact ? 12 * scale : 15
 
   async function setStatus(next: TriedStatusValue) {
     if (saving) return

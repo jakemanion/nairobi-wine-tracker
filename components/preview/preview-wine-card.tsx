@@ -50,6 +50,11 @@ type PreviewWineCardProps = {
   imagePriority?: boolean
   /** True when the current user already has an open report for this wine. */
   hasOpenReport?: boolean
+  /**
+   * Mobile-v2 redesign: larger my-wine icons, no notes toggle,
+   * notes field always visible when logged in.
+   */
+  mobileV2?: boolean
 }
 
 function normalizeTriedStatus(value: number | null | undefined): TriedStatusValue {
@@ -406,6 +411,7 @@ function HideButton({
   visualStyle,
   showLabel = true,
   compact = false,
+  compactScale = 1,
   onClick,
 }: {
   active: boolean
@@ -416,6 +422,7 @@ function HideButton({
   visualStyle: PreviewVisualStyle
   showLabel?: boolean
   compact?: boolean
+  compactScale?: number
   onClick: () => void
 }) {
   const trial = visualStyle === 'trial'
@@ -434,8 +441,9 @@ function HideButton({
           ? trialStyle.icon
           : colors.controlIdleIcon
   const iconFilled = trialStyle ? trialStyle.filled : false
-  const buttonSize = compact ? 20 : 40
-  const iconSize = compact ? 12 : 24
+  const scale = compact ? Math.max(1, compactScale) : 1
+  const buttonSize = compact ? 20 * scale : 40
+  const iconSize = compact ? 12 * scale : 24
 
   return (
     <div
@@ -585,6 +593,7 @@ export function PreviewWineCard({
   onReviewChange,
   imagePriority = false,
   hasOpenReport = false,
+  mobileV2 = false,
 }: PreviewWineCardProps) {
   const { colors, mode, visualStyle } = usePreviewTheme()
   const notifyMark = useNotifyMyWineMark()
@@ -651,7 +660,8 @@ export function PreviewWineCard({
   const [notesOpen, setNotesOpen] = useState(false)
   const notesInputRef = useRef<HTMLInputElement>(null)
   const hasNote = Boolean(notesDraft.trim() || review?.tasting_notes?.trim())
-  const showMobileNotes = notesOpen || hasNote
+  const showMobileNotes = mobileV2 ? isLoggedIn : notesOpen || hasNote
+  const actionScale = mobileV2 ? 2 : 1
   const [savingHide, setSavingHide] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const notesDirtyRef = useRef(false)
@@ -1044,9 +1054,9 @@ export function PreviewWineCard({
 
       {/* Mobile review rail — icon-only vertical controls on the right. */}
       <div
-        className={`relative flex w-8 flex-shrink-0 flex-col items-center justify-between gap-1 px-0.5 py-[3px] transition-colors duration-300 group/review-panel border-l sm:hidden ${
-          visualStyle === 'trial' ? 'border-[#E4E4EE]' : ''
-        }`}
+        className={`relative flex flex-shrink-0 flex-col items-center justify-between gap-1 px-0.5 py-[3px] transition-colors duration-300 group/review-panel border-l sm:hidden ${
+          mobileV2 ? 'w-12' : 'w-8'
+        } ${visualStyle === 'trial' ? 'border-[#E4E4EE]' : ''}`}
         style={{
           ...reviewPanelSurface,
           borderColor: colors.infoBorder,
@@ -1074,6 +1084,7 @@ export function PreviewWineCard({
                   visualStyle={visualStyle}
                   showLabel={false}
                   compact
+                  compactScale={actionScale}
                   onClick={() => void toggleHide()}
                 />
                 <PreviewWishlistPicker
@@ -1085,24 +1096,27 @@ export function PreviewWineCard({
                   panelTint={panelTint}
                   showLabel={false}
                   compact
+                  compactScale={actionScale}
                   onReviewChange={onReviewChange}
                 />
               </div>
               <div className="flex flex-col items-center gap-1">
-                <NotesToggleButton
-                  open={showMobileNotes}
-                  hasNote={hasNote}
-                  panelTint={panelTint}
-                  colors={colors}
-                  visualStyle={visualStyle}
-                  onClick={() => {
-                    if (hasNote) {
-                      notesInputRef.current?.focus()
-                      return
-                    }
-                    setNotesOpen((open) => !open)
-                  }}
-                />
+                {mobileV2 ? null : (
+                  <NotesToggleButton
+                    open={showMobileNotes}
+                    hasNote={hasNote}
+                    panelTint={panelTint}
+                    colors={colors}
+                    visualStyle={visualStyle}
+                    onClick={() => {
+                      if (hasNote) {
+                        notesInputRef.current?.focus()
+                        return
+                      }
+                      setNotesOpen((open) => !open)
+                    }}
+                  />
+                )}
                 <PreviewTriedStatusPicker
                   wineId={wine.id}
                   wineName={wineMarkName}
@@ -1111,6 +1125,7 @@ export function PreviewWineCard({
                   panelTint={panelTint}
                   orientation="vertical"
                   compact
+                  compactScale={actionScale}
                   onReviewChange={onReviewChange}
                 />
               </div>

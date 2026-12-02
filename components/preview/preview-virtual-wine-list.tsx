@@ -29,6 +29,8 @@ type PreviewVirtualWineListProps = {
   resetKey: string
   onReviewChange: (wineId: string, review: WineReview | null) => void
   reportedWineIds?: ReadonlySet<string>
+  /** Forward mobile-v2 card layout (larger actions, always-on notes). */
+  mobileV2?: boolean
 }
 
 function documentOffsetTop(node: HTMLElement): number {
@@ -53,6 +55,7 @@ function PreviewVirtualWineListInner({
   gapPx,
   onReviewChange,
   reportedWineIds,
+  mobileV2 = false,
 }: PreviewVirtualWineListProps) {
   const listRef = useRef<HTMLDivElement>(null)
   const [scrollMargin, setScrollMargin] = useState(0)
@@ -91,10 +94,13 @@ function PreviewVirtualWineListInner({
 
   const virtualizer = useWindowVirtualizer({
     count: previewWines.length,
-    estimateSize: () =>
-      typeof window !== 'undefined' && window.innerWidth < 640
-        ? ESTIMATED_CARD_HEIGHT_MOBILE
-        : ESTIMATED_CARD_HEIGHT_DESKTOP,
+    estimateSize: () => {
+      if (typeof window !== 'undefined' && window.innerWidth < 640) {
+        // mobile-v2 cards are taller (2x text + always-on notes + larger actions).
+        return mobileV2 ? ESTIMATED_CARD_HEIGHT_MOBILE * 1.75 : ESTIMATED_CARD_HEIGHT_MOBILE
+      }
+      return ESTIMATED_CARD_HEIGHT_DESKTOP
+    },
     overscan: OVERSCAN,
     scrollMargin,
     gap: cardGapPx,
@@ -140,6 +146,7 @@ function PreviewVirtualWineListInner({
               review={isLoggedIn ? source?.review : undefined}
               imagePriority={virtualRow.index < EAGER_IMAGE_COUNT}
               hasOpenReport={reportedWineIds?.has(wine.id) ?? false}
+              mobileV2={mobileV2}
               onReviewChange={(review) => onReviewChange(wine.id, review)}
             />
           </div>
