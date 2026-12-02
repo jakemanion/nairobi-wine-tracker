@@ -5,7 +5,7 @@
 
 [data-mobile-v2] {
   /* Fallback if a control reads the var outside the filter shell. */
-  --preview-filter-bar-control-height: 72px;
+  --preview-filter-bar-control-height: 55px;
 }
 
 /*
@@ -14,7 +14,7 @@
  * re-declare it on the shell itself.
  */
 [data-mobile-v2] .preview-filter-panel-shell {
-  --preview-filter-bar-control-height: 72px;
+  --preview-filter-bar-control-height: 55px;
 }
 
 [data-mobile-v2] .text-\[8px\] {
@@ -45,8 +45,8 @@
 }
 
 [data-mobile-v2] .preview-filter-panel-shell .mobile-v2-search-input {
-  height: 72px !important;
-  min-height: 72px !important;
+  height: 55px !important;
+  min-height: 55px !important;
   font-size: 20px !important;
   /* Kill native search chrome that can put a glyph on the right. */
   appearance: none;
@@ -68,8 +68,8 @@
 
 [data-mobile-v2] .preview-filter-panel-shell button,
 [data-mobile-v2] .preview-filter-panel-shell select {
-  height: 72px !important;
-  min-height: 72px !important;
+  height: 55px !important;
+  min-height: 55px !important;
 }
 
 /* Stretch multi-select triggers across their grid cell. */
@@ -81,8 +81,8 @@
   width: 100%;
   max-width: none !important;
   justify-content: space-between;
-  height: 72px !important;
-  min-height: 72px !important;
+  height: 55px !important;
+  min-height: 55px !important;
 }
 
 /* Sort row: select grows, reverse button stays visible. */
@@ -106,9 +106,9 @@
 }
 
 [data-mobile-v2] .preview-filter-panel-shell .mobile-v2-sort-row .mobile-v2-sort-dir {
-  flex: 0 0 72px;
-  width: 72px !important;
-  max-width: 72px;
+  flex: 0 0 55px;
+  width: 55px !important;
+  max-width: 55px;
 }
 
 /* Account menu opens upward from the footer. */

@@ -52,7 +52,7 @@ const MENU_FONT_SIZE = 20
  * globals.css redefines --preview-filter-bar-control-height on
  * .preview-filter-panel-shell to 27.5px on mobile.
  */
-const CONTROL_HEIGHT_PX = 72
+const CONTROL_HEIGHT_PX = 55
 const TRIGGER_HEIGHT = CONTROL_HEIGHT_PX
 
 const QUICK_SORT_OPTIONS: Array<{ key: SortFieldKey; label: string; dir: 'asc' | 'desc' }> = [
