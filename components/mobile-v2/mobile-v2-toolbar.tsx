@@ -52,7 +52,7 @@ const MENU_FONT_SIZE = 20
  * globals.css redefines --preview-filter-bar-control-height on
  * .preview-filter-panel-shell to 27.5px on mobile.
  */
-const CONTROL_HEIGHT_PX = 55
+const CONTROL_HEIGHT_PX = 45
 const TRIGGER_HEIGHT = CONTROL_HEIGHT_PX
 
 const QUICK_SORT_OPTIONS: Array<{ key: SortFieldKey; label: string; dir: 'asc' | 'desc' }> = [
@@ -101,9 +101,10 @@ function filterSelectStyle(colors: PreviewColors, active: boolean): CSSPropertie
     borderRadius: colors.panelRadius,
     cursor: 'pointer',
     fontFamily: 'var(--font-dm-sans), sans-serif',
-    background: active ? '#ffffff' : colors.buttonBg,
+    // Keep closed selects white (not greyed) even when no value is chosen.
+    background: '#ffffff',
     border: `1px solid ${active ? colors.accent : colors.buttonBorder}`,
-    color: active ? colors.summaryStrong : colors.buttonText,
+    color: colors.summaryStrong,
     whiteSpace: 'nowrap',
     boxSizing: 'border-box',
     appearance: 'none',
@@ -356,7 +357,18 @@ export function MobileV2Toolbar({
         boxShadow: visualStyle === 'trial' ? colors.cardShadow : undefined,
       }}
     >
-      <div className="grid w-full grid-cols-2 gap-2 p-3">
+      <div className="grid w-full grid-cols-2 gap-[11px] px-1.5 py-3">
+        <p
+          className="col-span-2 m-0 text-center leading-snug"
+          style={{
+            color: colors.summaryText,
+            fontFamily: 'var(--font-dm-sans), sans-serif',
+            fontSize: 13,
+          }}
+        >
+          Filter by Type, Shop and more to find Nairobi&apos;s best bottles
+        </p>
+
         <div className="relative col-span-2 min-w-0">
           <Search
             aria-hidden
@@ -452,7 +464,7 @@ export function MobileV2Toolbar({
               Boolean(filters.priceMax.trim() && !bestUnderValue),
             )}
           >
-            <option value="">Price</option>
+            <option value="">Price limit</option>
             {buildPriceOptions(priceMaxBound).map((price) => (
               <option key={price} value={String(price)}>
                 Up to {price.toLocaleString()} KSh

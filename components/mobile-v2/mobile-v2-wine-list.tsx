@@ -381,7 +381,7 @@ export function MobileV2WineList({
 
       <div
         ref={filterPanelRef}
-        className="mx-auto w-full px-3 pt-3"
+        className="mx-auto w-full px-1.5 pt-3"
         style={{ maxWidth: MOBILE_V2_CONTENT_MAX_WIDTH }}
       >
         <MobileV2Toolbar
@@ -399,7 +399,7 @@ export function MobileV2WineList({
       </div>
 
       <main
-        className="mx-auto flex w-full flex-1 flex-col py-5 pl-7 pr-3"
+        className="mx-auto flex w-full flex-1 flex-col py-5 px-3"
         style={{ maxWidth: MOBILE_V2_CONTENT_MAX_WIDTH, gap: listGapPx }}
       >
         {previewWines.length === 0 ? (
