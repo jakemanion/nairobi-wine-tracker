@@ -173,9 +173,21 @@ function MobileV2SortBar({
 }) {
   return (
     <UsageTipTarget tipId="sort-panel" className="mobile-v2-sort-row">
+      <span
+        className="mobile-v2-sort-label flex-shrink-0"
+        style={{
+          color: colors.summaryStrong,
+          fontFamily: 'var(--font-dm-sans), sans-serif',
+          fontSize: CONTROL_FONT_SIZE,
+          lineHeight: 1.2,
+          whiteSpace: 'nowrap',
+        }}
+      >
+        Sort by
+      </span>
       <div className="mobile-v2-sort-select-wrap">
         <select
-          aria-label="Sort list by"
+          aria-label="Sort by"
           value={primarySort.key}
           onChange={(event) => {
             const key = event.target.value as SortFieldKey
@@ -187,7 +199,7 @@ function MobileV2SortBar({
         >
           {QUICK_SORT_OPTIONS.map((option) => (
             <option key={option.key} value={option.key}>
-              Sort list by {option.label}
+              {option.label}
             </option>
           ))}
         </select>

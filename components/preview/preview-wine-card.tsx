@@ -990,41 +990,45 @@ export function PreviewWineCard({
             </h3>
 
             {/* Mobile: country + grapes on one line; vintage/region hidden. */}
-            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 sm:hidden">
-              {wine.country ? (
-                <div className="flex min-w-0 items-center gap-1">
-                  <MapPin className="h-3 w-3 flex-shrink-0" style={{ color: infoMuted }} />
-                  <span
-                    className="truncate text-[11px]"
-                    style={{ color: infoMuted, fontFamily: 'var(--font-dm-sans), sans-serif' }}
-                  >
-                    {wine.country}
-                  </span>
-                </div>
-              ) : null}
-              {wine.grapes.length > 0 ? (
-                <div className="flex min-w-0 items-center gap-1">
-                  <Grape className="h-3 w-3 flex-shrink-0" style={{ color: infoMuted }} />
-                  <span
-                    className="truncate text-[11px]"
-                    style={{ color: infoMuted, fontFamily: 'var(--font-dm-sans), sans-serif' }}
-                  >
-                    {wine.grapes.join(' · ')}
-                  </span>
-                </div>
-              ) : null}
-            </div>
+            {wine.country || wine.grapes.length > 0 ? (
+              <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 sm:hidden">
+                {wine.country ? (
+                  <div className="flex min-w-0 items-center gap-1">
+                    <MapPin className="h-3 w-3 flex-shrink-0" style={{ color: infoMuted }} />
+                    <span
+                      className="truncate text-[11px]"
+                      style={{ color: infoMuted, fontFamily: 'var(--font-dm-sans), sans-serif' }}
+                    >
+                      {wine.country}
+                    </span>
+                  </div>
+                ) : null}
+                {wine.grapes.length > 0 ? (
+                  <div className="flex min-w-0 items-center gap-1">
+                    <Grape className="h-3 w-3 flex-shrink-0" style={{ color: infoMuted }} />
+                    <span
+                      className="truncate text-[11px]"
+                      style={{ color: infoMuted, fontFamily: 'var(--font-dm-sans), sans-serif' }}
+                    >
+                      {wine.grapes.join(' · ')}
+                    </span>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
 
             {/* Desktop: vintage + location, then grape chips. */}
-            <div className="hidden items-center gap-1 sm:flex">
-              <MapPin className="w-3 h-3 flex-shrink-0" style={{ color: infoMuted }} />
-              <span
-                className="truncate text-[11px]"
-                style={{ color: infoMuted, fontFamily: 'var(--font-dm-sans), sans-serif' }}
-              >
-                {[wine.vintage, wine.region, wine.country].filter(Boolean).join(' · ')}
-              </span>
-            </div>
+            {[wine.vintage, wine.region, wine.country].some(Boolean) ? (
+              <div className="hidden items-center gap-1 sm:flex">
+                <MapPin className="w-3 h-3 flex-shrink-0" style={{ color: infoMuted }} />
+                <span
+                  className="truncate text-[11px]"
+                  style={{ color: infoMuted, fontFamily: 'var(--font-dm-sans), sans-serif' }}
+                >
+                  {[wine.vintage, wine.region, wine.country].filter(Boolean).join(' · ')}
+                </span>
+              </div>
+            ) : null}
 
             {wine.grapes.length > 0 ? (
               <div className="hidden flex-wrap gap-1 sm:flex">
