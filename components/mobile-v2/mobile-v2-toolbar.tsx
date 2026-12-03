@@ -40,6 +40,7 @@ type MobileV2ToolbarProps = {
   priceBounds: PriceBounds | null
   searchQuery: string
   onSearchChange: (query: string) => void
+  onSearchFocus?: (input: HTMLInputElement) => void
 }
 
 const GRAPE_FILTER_NONE = '__none__'
@@ -248,6 +249,7 @@ export function MobileV2Toolbar({
   priceBounds,
   searchQuery,
   onSearchChange,
+  onSearchFocus,
 }: MobileV2ToolbarProps) {
   const { colors, visualStyle } = usePreviewTheme()
   const priceMaxBound = priceBounds?.max ?? 10000
@@ -523,6 +525,7 @@ export function MobileV2Toolbar({
               fontSize: CONTROL_FONT_SIZE,
             }}
             onChange={(event) => onSearchChange(event.target.value)}
+            onFocus={(event) => onSearchFocus?.(event.currentTarget)}
           />
         </div>
 

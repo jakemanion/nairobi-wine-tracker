@@ -105,6 +105,8 @@ export function MobileV2WineList({
   const filtersOffscreenRef = useRef(false)
   const filterPanelRef = useRef<HTMLDivElement>(null)
   const chromeRef = useRef<HTMLDivElement>(null)
+  const chromeHeightRef = useRef(chromeHeight)
+  chromeHeightRef.current = chromeHeight
   const filterOptions = useMemo(() => collectFilterOptions(wines), [wines])
   const priceBounds = useMemo(() => computeListPriceBounds(wines), [wines])
   const activeFilterCount = useMemo(() => countActiveFilters(filters), [filters])
@@ -218,6 +220,17 @@ export function MobileV2WineList({
     if (!panel) return
     const top = window.scrollY + panel.getBoundingClientRect().top - chromeHeight - 8
     window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
+  }
+
+  function scrollSearchUnderHeader(input: HTMLElement) {
+    const align = (behavior: ScrollBehavior) => {
+      const top =
+        window.scrollY + input.getBoundingClientRect().top - chromeHeightRef.current - 8
+      window.scrollTo({ top: Math.max(0, top), behavior })
+    }
+    align('smooth')
+    // Soft keyboards can shift the viewport after focus; snap once more after it settles.
+    window.setTimeout(() => align('auto'), 350)
   }
 
   const winesById = useMemo(() => {
@@ -391,6 +404,7 @@ export function MobileV2WineList({
           priceBounds={priceBounds}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
+          onSearchFocus={scrollSearchUnderHeader}
         />
       </div>
 
