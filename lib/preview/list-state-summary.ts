@@ -96,7 +96,7 @@ export function buildListStateSummaryParts({
   ]
 
   if (trimmedSearch) {
-    parts.push(`Search term: [${trimmedSearch}]`)
+    parts.push(`Searching for "${trimmedSearch}"`)
   }
 
   const typeActive = filters.styles.length > 0
