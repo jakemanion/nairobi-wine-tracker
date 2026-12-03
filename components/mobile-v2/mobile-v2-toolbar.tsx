@@ -382,12 +382,12 @@ export function MobileV2Toolbar({
           }}
         >
           <p className="m-0">
-            Search and filter over 1000 bottles available in Nairobi, see their quality and
-            value for money, so you never have to waste good money on bad wine again!
+            Filter and search over 1,000 wines available in Nairobi. Find what&apos;s worth
+            buying, and what to avoid. No more wasting good money on bad wine!
           </p>
           <p className="m-0">
-            Bookmark wines you want to try, hide any you&apos;re not interested in, and log
-            which wines you&apos;d buy again, and which you wouldn&apos;t
+            Bookmark the bottles you fancy, hide those you don&apos;t, and keep track of what
+            you&apos;d buy again (and what you wouldn&apos;t...)
           </p>
         </div>
 
