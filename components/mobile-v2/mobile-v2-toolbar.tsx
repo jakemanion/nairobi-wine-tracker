@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, type CSSProperties, type ReactNode } from 'react'
-import { ArrowUpDown, Search } from 'lucide-react'
+import { ArrowUpDown, Search, X } from 'lucide-react'
 import { PreviewFilterMultiSelect } from '@/components/preview/preview-filter-multi-select'
 import { InstantTooltip } from '@/components/preview/instant-tooltip'
 import { UsageTipTarget } from '@/components/preview/usage-tip-target'
@@ -373,16 +373,23 @@ export function MobileV2Toolbar({
       }}
     >
       <div className="grid w-full grid-cols-2 gap-[11px] px-1.5 py-3">
-        <p
-          className="col-span-2 m-0 text-center leading-snug"
+        <div
+          className="col-span-2 flex flex-col gap-2 text-center leading-snug"
           style={{
             color: colors.summaryText,
             fontFamily: 'var(--font-dm-sans), sans-serif',
             fontSize: 18,
           }}
         >
-          Filter by Type, Shop and more to find Nairobi&apos;s best bottles
-        </p>
+          <p className="m-0">
+            Search and filter over 1000 bottles available in Nairobi, see their quality and
+            value for money, so you never have to waste good money on bad wine again!
+          </p>
+          <p className="m-0">
+            Bookmark wines you want to try, hide any you&apos;re not interested in, and log
+            which wines you&apos;d buy again, and which you wouldn&apos;t
+          </p>
+        </div>
 
         <GridCell tipId="type-filter">
           <PreviewFilterMultiSelect
@@ -516,7 +523,7 @@ export function MobileV2Toolbar({
               height: CONTROL_HEIGHT_PX,
               minHeight: CONTROL_HEIGHT_PX,
               paddingLeft: 40,
-              paddingRight: 12,
+              paddingRight: searchQuery.trim() ? 40 : 12,
               background: colors.searchBg,
               border: `1px solid ${colors.accent}`,
               color: colors.searchText,
@@ -527,6 +534,24 @@ export function MobileV2Toolbar({
             onChange={(event) => onSearchChange(event.target.value)}
             onFocus={(event) => onSearchFocus?.(event.currentTarget)}
           />
+          {searchQuery.trim() ? (
+            <button
+              type="button"
+              aria-label="Clear search"
+              className="mobile-v2-search-clear absolute top-1/2 inline-flex -translate-y-1/2 items-center justify-center rounded-sm hover:opacity-80"
+              style={{
+                right: 10,
+                color: colors.muted,
+                background: 'transparent',
+                border: 'none',
+                padding: 4,
+                cursor: 'pointer',
+              }}
+              onClick={() => onSearchChange('')}
+            >
+              <X className="h-3 w-3" />
+            </button>
+          ) : null}
         </div>
 
         <div className="col-span-2 min-w-0 pt-1">

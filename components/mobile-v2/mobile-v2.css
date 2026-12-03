@@ -89,6 +89,12 @@
   min-height: 45px !important;
 }
 
+[data-mobile-v2] .preview-filter-panel-shell .mobile-v2-search-clear {
+  height: auto !important;
+  min-height: 0 !important;
+  width: auto !important;
+}
+
 /* Stretch multi-select triggers across their grid cell. */
 [data-mobile-v2] .preview-filter-panel-shell .relative.flex-none {
   width: 100%;
