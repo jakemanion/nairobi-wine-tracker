@@ -31,6 +31,8 @@ export type WineFilters = {
   includeHidden: boolean
   /** When false, unmarked wines (no bookmark/hide/thumbs) are excluded. Default on. */
   includeUnmarked: boolean
+  /** When true, only wines marked as Our Pick (editors_pick) are shown. */
+  ourPicksOnly: boolean
 }
 
 export const EMPTY_WINE_FILTERS: WineFilters = {
@@ -52,6 +54,7 @@ export const EMPTY_WINE_FILTERS: WineFilters = {
   includeDontBuyAgain: true,
   includeHidden: true,
   includeUnmarked: true,
+  ourPicksOnly: false,
 }
 
 export const BEST_UNDER_PRICE_PRESETS = [1500, 2000, 3000, 4000, 5000] as const
@@ -395,6 +398,7 @@ export function countActiveFilters(filters: WineFilters): number {
   if (!filters.includeHidden) count += 1
   if (!filters.includeUnmarked) count += 1
   if (filters.disabledStores.length > 0) count += 1
+  if (filters.ourPicksOnly) count += 1
   return count
 }
 
@@ -410,6 +414,7 @@ export function filterWines<T extends WineRow>(wines: T[], filters: WineFilters)
 
   return wines.filter((wine) => {
     if (!passesMyWineToggles(wine, filters)) return false
+    if (filters.ourPicksOnly && !wine.editors_pick) return false
 
     const price = minWinePriceKES(wine.store_listings)
     if (priceMin != null && (price == null || price < priceMin)) return false

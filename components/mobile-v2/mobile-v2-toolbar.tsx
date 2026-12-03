@@ -246,6 +246,11 @@ export function MobileV2Toolbar({
   const { colors, visualStyle } = usePreviewTheme()
   const priceMaxBound = priceBounds?.max ?? 10000
   const bestUnderValue = activeBestUnderPrice(filters, primarySort)
+  const toolsValue = filters.ourPicksOnly
+    ? 'our-picks'
+    : bestUnderValue
+      ? `best-under:${bestUnderValue}`
+      : ''
   const orderedStyles = sortStylesForDisplay(filterOptions.styles)
 
   const allShopsEnabled = filters.disabledStores.length === 0
@@ -273,7 +278,8 @@ export function MobileV2Toolbar({
     filters.disabledStores.length > 0 ||
     Boolean(filters.priceMax.trim()) ||
     filters.grapes.length > 0 ||
-    filters.regions.length > 0
+    filters.regions.length > 0 ||
+    filters.ourPicksOnly
 
   const summaryParts = useMemo(
     () =>
@@ -303,12 +309,26 @@ export function MobileV2Toolbar({
     onFiltersChange({ ...filters, ...patch })
   }
 
-  function applyBestUnder(price: number | null) {
-    if (price === null) {
-      updateFilters({ priceMax: '' })
+  function applyToolsSelection(value: string) {
+    if (!value) {
+      updateFilters({
+        ourPicksOnly: false,
+        ...(bestUnderValue ? { priceMax: '' } : {}),
+      })
       return
     }
-    updateFilters({ priceMax: String(price) })
+
+    if (value === 'our-picks') {
+      updateFilters({
+        ourPicksOnly: true,
+        ...(bestUnderValue ? { priceMax: '' } : {}),
+      })
+      return
+    }
+
+    const price = Number(value.replace(/^best-under:/, ''))
+    if (!Number.isFinite(price)) return
+    updateFilters({ priceMax: String(price), ourPicksOnly: false })
     onPrimarySortChange({ key: 'vivino_rating', dir: 'desc' })
     onSecondarySortChange({ key: 'none', dir: 'asc' })
   }
@@ -379,8 +399,11 @@ export function MobileV2Toolbar({
             to avoid.
           </p>
           <p className="m-0">
-            <b>Bookmark</b> the bottles you fancy, <b>hide</b> those you don&apos;t, and keep
-            track of what you&apos;d <b>buy again</b> (and what you wouldn&apos;t...)
+            <b>Bookmark</b> the bottles you fancy, <b>hide</b>
+            {' '}
+            those you don&apos;t, and keep track of what you&apos;d <b>buy again</b>
+            {' '}
+            (and what you wouldn&apos;t...)
           </p>
         </div>
 
@@ -428,20 +451,20 @@ export function MobileV2Toolbar({
 
         <GridCell tipId="best-under-panel">
           <select
-            aria-label="Best bottles under"
-            value={bestUnderValue}
-            onChange={(event) => {
-              const value = event.target.value
-              applyBestUnder(value ? Number(value) : null)
-            }}
-            style={filterSelectStyle(colors, Boolean(bestUnderValue))}
+            aria-label="Tools"
+            value={toolsValue}
+            onChange={(event) => applyToolsSelection(event.target.value)}
+            style={filterSelectStyle(colors, Boolean(toolsValue))}
           >
-            <option value="">Best bottles under…</option>
-            {BEST_UNDER_PRICE_PRESETS.map((price) => (
-              <option key={price} value={String(price)}>
-                Best under {price.toLocaleString()} KSh
-              </option>
-            ))}
+            <option value="">Tools</option>
+            <optgroup label="Best bottles under…">
+              {BEST_UNDER_PRICE_PRESETS.map((price) => (
+                <option key={price} value={`best-under:${price}`}>
+                  Best under {price.toLocaleString()} KSh
+                </option>
+              ))}
+            </optgroup>
+            <option value="our-picks">Our Picks only</option>
           </select>
         </GridCell>
 

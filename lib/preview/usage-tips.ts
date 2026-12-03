@@ -97,8 +97,8 @@ export const USAGE_TIPS: Record<UsageTipId, UsageTipContent> = {
   },
   'best-under-panel': {
     id: 'best-under-panel',
-    heading: 'Best bottles under',
-    body: 'Pick a budget to see the best-rated wines at or under that price. Tap again to clear.',
+    heading: 'Tools',
+    body: 'Pick a budget under Best bottles under to see top-rated wines at that price, or choose Our Picks only for editor-selected bottles.',
   },
   'shortlist-panel': {
     id: 'shortlist-panel',

@@ -114,6 +114,9 @@ export function buildListStateSummaryParts({
   if (priceMax) {
     parts.push(`Under: ${formatKsh(priceMax)}`)
   }
+  if (filters.ourPicksOnly) {
+    parts.push('Our Picks only')
+  }
   if (!activeOnly || grapesActive) {
     parts.push(`Grapes: ${grapesSummary(filters, grapeCount)}`)
   }
