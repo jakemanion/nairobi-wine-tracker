@@ -296,7 +296,7 @@ export function MobileV2WineList({
                       style={{
                         color: colors.headerTitle,
                         fontFamily: colors.headingFont,
-                        fontSize: 21,
+                        fontSize: 20,
                       }}
                     >
                       WineDiviner: Nairobi
@@ -305,7 +305,7 @@ export function MobileV2WineList({
                   </div>
                   <p
                     className="mt-1 truncate leading-snug"
-                    style={{ color: colors.headerSub, fontSize: 13 }}
+                    style={{ color: colors.headerSub, fontSize: 15 }}
                   >
                     Find Nairobi&apos;s best bottles for your budget
                   </p>
@@ -340,7 +340,7 @@ export function MobileV2WineList({
               style={{
                 height: 30,
                 padding: '0 10px',
-                fontSize: 13,
+                fontSize: 15,
                 lineHeight: 1.2,
                 borderRadius: colors.panelRadius,
                 cursor: 'pointer',
@@ -367,7 +367,7 @@ export function MobileV2WineList({
               style={{
                 color: colors.summaryText,
                 fontFamily: 'var(--font-dm-sans), sans-serif',
-                fontSize: 11,
+                fontSize: 15,
                 lineHeight: 1.2,
               }}
             >
@@ -403,7 +403,7 @@ export function MobileV2WineList({
         style={{ maxWidth: MOBILE_V2_CONTENT_MAX_WIDTH, gap: listGapPx }}
       >
         {previewWines.length === 0 ? (
-          <p className="text-center py-12" style={{ color: colors.emptyText, fontSize: 19 }}>
+          <p className="text-center py-12" style={{ color: colors.emptyText, fontSize: 15 }}>
             No wines match your search or filters.
           </p>
         ) : (

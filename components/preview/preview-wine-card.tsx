@@ -321,7 +321,7 @@ function WineStarRating({
             background: BRAND_GREEN,
             color: '#FFFFFF',
             fontFamily: 'var(--font-dm-sans), sans-serif',
-            fontSize: 9,
+            fontSize: mobileV2 ? 15 : 9,
             fontWeight: 700,
             letterSpacing: '0.06em',
             lineHeight: 1,
@@ -828,7 +828,7 @@ export function PreviewWineCard({
           style={{
             background: ribbon.background,
             color: ribbon.color,
-            fontSize: 9,
+            fontSize: mobileV2 ? 15 : 9,
             fontWeight: 600,
             lineHeight: 1.2,
             padding: '3px 7px',
@@ -923,8 +923,16 @@ export function PreviewWineCard({
               {wine.producer}
             </p>
             <h3
-              className="text-[11px] font-semibold leading-snug sm:text-sm"
-              style={{ color: infoWineName, fontFamily: colors.headingFont }}
+              className={
+                mobileV2
+                  ? 'mobile-v2-wine-title font-semibold leading-snug'
+                  : 'text-[11px] font-semibold leading-snug sm:text-sm'
+              }
+              style={{
+                color: infoWineName,
+                fontFamily: colors.headingFont,
+                ...(mobileV2 ? { fontSize: 20 } : null),
+              }}
             >
               {nameHref ? (
                 <a

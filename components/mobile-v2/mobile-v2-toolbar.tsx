@@ -363,7 +363,7 @@ export function MobileV2Toolbar({
           style={{
             color: colors.summaryText,
             fontFamily: 'var(--font-dm-sans), sans-serif',
-            fontSize: 13,
+            fontSize: 20,
           }}
         >
           Filter by Type, Shop and more to find Nairobi&apos;s best bottles
@@ -520,7 +520,7 @@ export function MobileV2Toolbar({
           style={{
             color: colors.summaryText,
             fontFamily: 'var(--font-dm-sans), sans-serif',
-            fontSize: 11,
+            fontSize: 15,
             lineHeight: 1.25,
             overflowWrap: 'anywhere',
           }}

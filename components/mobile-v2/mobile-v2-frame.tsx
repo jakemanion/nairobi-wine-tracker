@@ -28,7 +28,7 @@ export function MobileV2Frame() {
 
   if (mode !== 'desktop') {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#1a1a1a] text-sm text-white/60">
+      <div className="flex min-h-screen items-center justify-center bg-[#1a1a1a] text-[15px] text-white/60">
         Loading mobile v2…
       </div>
     )
@@ -37,7 +37,7 @@ export function MobileV2Frame() {
   return (
     <div className="flex min-h-screen justify-center bg-[#1a1a1a] px-4 py-6">
       <div className="flex w-full max-w-[430px] flex-col gap-3">
-        <p className="text-center text-[11px] font-medium tracking-wide text-white/55">
+        <p className="text-center text-[15px] font-medium tracking-wide text-white/55">
           mobile-v2 · not live ·{' '}
           <a href={EMBED_SRC} className="underline underline-offset-2 hover:text-white/80">
             open full page

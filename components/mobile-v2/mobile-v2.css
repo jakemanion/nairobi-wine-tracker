@@ -17,19 +17,30 @@
   --preview-filter-bar-control-height: 45px;
 }
 
-[data-mobile-v2] .text-\[8px\] {
-  font-size: 11px !important;
+/*
+ * Two type sizes only: 20px (controls / emphasis) and 15px (body / meta).
+ * Remap every shared Tailwind micro-size used inside wine cards & chrome.
+ */
+[data-mobile-v2] .text-\[8px\],
+[data-mobile-v2] .text-\[9px\],
+[data-mobile-v2] .text-\[10px\],
+[data-mobile-v2] .text-\[11px\],
+[data-mobile-v2] .text-\[12px\],
+[data-mobile-v2] .text-\[13px\],
+[data-mobile-v2] .text-\[14px\] {
+  font-size: 15px !important;
 }
 
-[data-mobile-v2] .text-\[9px\] {
-  font-size: 12px !important;
+/* Wine card title — keep at the large scale. */
+[data-mobile-v2] .mobile-v2-wine-title {
+  font-size: 20px !important;
 }
 
-[data-mobile-v2] .text-\[10px\] {
-  font-size: 13px !important;
-}
-
-[data-mobile-v2] .text-\[11px\] {
+/* Inline micro type on meters / ribbons / footer labels / toasts. */
+[data-mobile-v2] .tabular-nums,
+[data-mobile-v2] footer button,
+[data-mobile-v2] footer button span,
+[data-mobile-v2] [role='status'] {
   font-size: 15px !important;
 }
 
