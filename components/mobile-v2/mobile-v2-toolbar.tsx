@@ -371,15 +371,16 @@ export function MobileV2Toolbar({
             color: colors.summaryText,
             fontFamily: 'var(--font-dm-sans), sans-serif',
             fontSize: 18,
+            paddingBottom: 15,
           }}
         >
           <p className="m-0">
-            Filter and search over 1,000 wines available in Nairobi. Find what&apos;s worth
-            buying, and what to avoid. No more wasting good money on bad wine!
+            Filter and search Nairobi&apos;s wine to discover what&apos;s worth buying, and what
+            to avoid.
           </p>
           <p className="m-0">
-            Bookmark the bottles you fancy, hide those you don&apos;t, and keep track of what
-            you&apos;d buy again (and what you wouldn&apos;t...)
+            <b>Bookmark</b> the bottles you fancy, <b>hide</b> those you don&apos;t, and keep
+            track of what you&apos;d <b>buy again</b> (and what you wouldn&apos;t...)
           </p>
         </div>
 
