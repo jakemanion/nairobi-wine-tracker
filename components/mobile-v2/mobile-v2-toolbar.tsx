@@ -235,7 +235,7 @@ function MobileV2SortBar({
 
 /**
  * Mobile-v2 filter panel — scrolls with the wine list (not sticky).
- * Layout: full-width search → 2-col dropdowns → full-width sort.
+ * Layout: 2-col dropdowns → full-width search → full-width sort.
  */
 export function MobileV2Toolbar({
   filters,
@@ -382,34 +382,6 @@ export function MobileV2Toolbar({
           Filter by Type, Shop and more to find Nairobi&apos;s best bottles
         </p>
 
-        <div className="relative col-span-2 min-w-0">
-          <Search
-            aria-hidden
-            className="mobile-v2-search-icon pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2"
-            style={{ color: colors.searchPlaceholder, left: 12 }}
-          />
-          <input
-            type="search"
-            value={searchQuery}
-            placeholder="Search wine names and producers"
-            aria-label="Search wine names and producers"
-            className="mobile-v2-search-input box-border w-full leading-none focus:outline-none"
-            style={{
-              height: CONTROL_HEIGHT_PX,
-              minHeight: CONTROL_HEIGHT_PX,
-              paddingLeft: 40,
-              paddingRight: 12,
-              background: colors.searchBg,
-              border: `1px solid ${colors.accent}`,
-              color: colors.searchText,
-              borderRadius: colors.panelRadius,
-              fontFamily: 'var(--font-dm-sans), sans-serif',
-              fontSize: CONTROL_FONT_SIZE,
-            }}
-            onChange={(event) => onSearchChange(event.target.value)}
-          />
-        </div>
-
         <GridCell tipId="type-filter">
           <PreviewFilterMultiSelect
             colors={colors}
@@ -525,6 +497,34 @@ export function MobileV2Toolbar({
             accentBorder
           />
         </GridCell>
+
+        <div className="relative col-span-2 min-w-0">
+          <Search
+            aria-hidden
+            className="mobile-v2-search-icon pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2"
+            style={{ color: colors.searchPlaceholder, left: 12 }}
+          />
+          <input
+            type="search"
+            value={searchQuery}
+            placeholder="Search wine names and producers"
+            aria-label="Search wine names and producers"
+            className="mobile-v2-search-input box-border w-full leading-none focus:outline-none"
+            style={{
+              height: CONTROL_HEIGHT_PX,
+              minHeight: CONTROL_HEIGHT_PX,
+              paddingLeft: 40,
+              paddingRight: 12,
+              background: colors.searchBg,
+              border: `1px solid ${colors.accent}`,
+              color: colors.searchText,
+              borderRadius: colors.panelRadius,
+              fontFamily: 'var(--font-dm-sans), sans-serif',
+              fontSize: CONTROL_FONT_SIZE,
+            }}
+            onChange={(event) => onSearchChange(event.target.value)}
+          />
+        </div>
 
         <div className="col-span-2 min-w-0 pt-1">
           <MobileV2SortBar
