@@ -288,53 +288,64 @@ function WineStarRating({
   valueScore: number | null
   mutedColor: string
   editorsPick?: boolean
-  /** Mobile-v2: put Vivino on its own row under the star meters. */
+  /** Mobile-v2: Vivino sits to the right of the star meters as score + label. */
   mobileV2?: boolean
 }) {
   const qualityStars = qualityRating
   const valueStars = valueScoreToStarRating(valueScore)
   const hasVivino = vivinoRating != null
   const vivinoLabel = hasVivino ? `${vivinoRating.toFixed(1)} on Vivino` : 'Vivino'
+  const vivinoScore = hasVivino ? vivinoRating!.toFixed(1) : '–'
 
-  const vivinoLine = (
+  const vivinoLine = mobileV2 ? (
     <span
-      className={
-        mobileV2
-          ? 'mobile-v2-micro inline-flex items-center gap-0.5 font-medium leading-tight underline-offset-2'
-          : 'inline-flex items-center gap-0.5 text-[9px] font-medium leading-tight underline-offset-2 sm:leading-none'
-      }
+      className="mobile-v2-micro inline-flex flex-col items-center justify-center gap-0.5 font-medium leading-none text-center"
       style={{
         color: mutedColor,
         fontFamily: 'var(--font-dm-sans), sans-serif',
-        ...(mobileV2 ? { fontSize: 13 } : null),
+        fontSize: 13,
       }}
     >
-      {mobileV2 ? (
-        <span>{vivinoLabel}</span>
-      ) : (
-        <>
-          <span className="text-center sm:hidden">
-            {hasVivino ? (
-              <>
-                {vivinoRating!.toFixed(1)} on
-                <br />
-                Vivino
-              </>
-            ) : (
-              'Vivino'
-            )}
-          </span>
-          <span className="hidden sm:inline">{vivinoLabel}</span>
-        </>
-      )}
+      <span className="tabular-nums font-semibold">{vivinoScore}</span>
+      <span>Vivino</span>
+    </span>
+  ) : (
+    <span
+      className="inline-flex items-center gap-0.5 text-[9px] font-medium leading-tight underline-offset-2 sm:leading-none"
+      style={{ color: mutedColor, fontFamily: 'var(--font-dm-sans), sans-serif' }}
+    >
+      <span className="text-center sm:hidden">
+        {hasVivino ? (
+          <>
+            {vivinoRating!.toFixed(1)} on
+            <br />
+            Vivino
+          </>
+        ) : (
+          'Vivino'
+        )}
+      </span>
+      <span className="hidden sm:inline">{vivinoLabel}</span>
       {vivinoUrl ? (
-        <ExternalLink
-          className={`${mobileV2 ? 'block' : 'hidden sm:block'} w-2.5 h-2.5 flex-shrink-0`}
-          aria-hidden
-        />
+        <ExternalLink className="hidden sm:block w-2.5 h-2.5 flex-shrink-0" aria-hidden />
       ) : null}
     </span>
   )
+
+  const vivinoBlock = vivinoUrl ? (
+    <a
+      href={vivinoUrl}
+      target="_blank"
+      rel="noreferrer"
+      className={`no-underline text-inherit hover:underline ${mobileV2 ? '' : 'sm:mt-1.5'}`}
+      title="View on Vivino"
+      aria-label={hasVivino ? `${vivinoRating!.toFixed(1)} on Vivino` : 'View on Vivino'}
+    >
+      {vivinoLine}
+    </a>
+  ) : hasVivino || mobileV2 ? (
+    <div className={mobileV2 ? undefined : 'sm:mt-1.5'}>{vivinoLine}</div>
+  ) : null
 
   return (
     <div className="flex w-full flex-col items-stretch gap-1 flex-shrink-0 sm:w-auto sm:pt-0.5">
@@ -365,72 +376,33 @@ function WineStarRating({
       <div
         className={
           mobileV2
-            ? 'flex w-full flex-col items-center gap-1'
+            ? 'flex w-full flex-row flex-nowrap items-center justify-center gap-1'
             : 'flex w-full flex-row flex-nowrap items-center justify-center gap-1 sm:flex-col sm:items-center sm:justify-start sm:gap-0'
         }
       >
-        <div
-          className={
-            mobileV2
-              ? 'flex w-full flex-row flex-nowrap items-center justify-center gap-1'
-              : 'contents'
-          }
-        >
-          <InstantTooltip label="This wine's value based on its quality and price">
-            <div className="sm:mb-1.5">
-              <StarRatingMeter
-                starRating={valueStars}
-                label="Value"
-                emptyLabel="No value score"
-                showTitle={false}
-                mobileV2={mobileV2}
-              />
-            </div>
-          </InstantTooltip>
-          <InstantTooltip label="Quality ratings are derived from trusted external data and reviews">
-            <div>
-              <StarRatingMeter
-                starRating={qualityStars}
-                label="Quality"
-                emptyLabel="No rating"
-                showTitle={false}
-                mobileV2={mobileV2}
-              />
-            </div>
-          </InstantTooltip>
-
-          {mobileV2 ? null : vivinoUrl ? (
-            <a
-              href={vivinoUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="no-underline text-inherit hover:underline sm:mt-1.5"
-              title="View on Vivino"
-              aria-label={hasVivino ? `${vivinoRating!.toFixed(1)} on Vivino` : 'View on Vivino'}
-            >
-              {vivinoLine}
-            </a>
-          ) : hasVivino ? (
-            <div className="sm:mt-1.5">{vivinoLine}</div>
-          ) : null}
-        </div>
-
-        {mobileV2 ? (
-          vivinoUrl ? (
-            <a
-              href={vivinoUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="no-underline text-inherit hover:underline"
-              title="View on Vivino"
-              aria-label={hasVivino ? `${vivinoRating!.toFixed(1)} on Vivino` : 'View on Vivino'}
-            >
-              {vivinoLine}
-            </a>
-          ) : hasVivino ? (
-            <div>{vivinoLine}</div>
-          ) : null
-        ) : null}
+        <InstantTooltip label="This wine's value based on its quality and price">
+          <div className="sm:mb-1.5">
+            <StarRatingMeter
+              starRating={valueStars}
+              label="Value"
+              emptyLabel="No value score"
+              showTitle={false}
+              mobileV2={mobileV2}
+            />
+          </div>
+        </InstantTooltip>
+        <InstantTooltip label="Quality ratings are derived from trusted external data and reviews">
+          <div>
+            <StarRatingMeter
+              starRating={qualityStars}
+              label="Quality"
+              emptyLabel="No rating"
+              showTitle={false}
+              mobileV2={mobileV2}
+            />
+          </div>
+        </InstantTooltip>
+        {vivinoBlock}
       </div>
     </div>
   )
@@ -857,11 +829,22 @@ export function PreviewWineCard({
             fontSize: mobileV2 ? 13 : 9,
             fontWeight: 600,
             lineHeight: 1.2,
-            padding: '3px 7px',
+            padding: mobileV2 ? '3px 4px' : '3px 7px',
             borderBottomRightRadius: 8,
             fontFamily: 'var(--font-dm-sans), sans-serif',
             letterSpacing: '0.02em',
             boxShadow: '0 1px 4px rgba(0,0,0,0.35)',
+            // Match bottle image column (w-14 = 56px) so long labels wrap in-place.
+            ...(mobileV2
+              ? {
+                  maxWidth: 56,
+                  width: 'max-content',
+                  boxSizing: 'border-box',
+                  whiteSpace: 'normal',
+                  overflowWrap: 'anywhere',
+                  textAlign: 'center',
+                }
+              : null),
           }}
         >
           {ribbon.label}
@@ -884,7 +867,7 @@ export function PreviewWineCard({
 
           <div
             className={`flex-1 min-w-0 pr-2 py-[5px] flex flex-col gap-1.5 relative sm:py-2.5 sm:pr-3.5 sm:flex-row sm:items-start sm:justify-between sm:gap-2.5 ${
-              mobileV2 ? 'pl-[2px]' : 'pl-0'
+              mobileV2 ? 'pl-1' : 'pl-0'
             } ${visualStyle === 'trial' ? '' : 'sm:border-r'}`}
             style={{
               background: colors.wineInfoBg,

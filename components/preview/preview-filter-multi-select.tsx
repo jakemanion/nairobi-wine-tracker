@@ -50,6 +50,8 @@ type PreviewFilterMultiSelectProps = {
   menuFontSize?: number
   /** Closed trigger height in px, or a CSS length (e.g. CSS var). */
   triggerHeight?: number | string
+  /** Always use the accent border colour (even when inactive). */
+  accentBorder?: boolean
 }
 
 function toggleOption(selected: string[], value: string): string[] {
@@ -100,6 +102,7 @@ export function PreviewFilterMultiSelect({
   allSelectedLabel,
   menuFontSize = 10,
   triggerHeight = TRIGGER_HEIGHT,
+  accentBorder = false,
 }: PreviewFilterMultiSelectProps) {
   const [open, setOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
@@ -118,14 +121,22 @@ export function PreviewFilterMultiSelect({
   const isPartialSelection = selectAllLabel ? hasSelection && !allSelected : hasSelection
   const isActive = allSelected || hasSelection
   const muteOptions = exclusiveAll && allSelected
+  const singleSelectedLabel =
+    selected.length === 1
+      ? (formatSelectedLabel?.(selected[0]) ?? selected[0])
+      : null
   const triggerLabel = selectAllLabel
     ? allSelected
       ? allSelectedLabel ?? `${label}: ${selectAllLabel}`
-      : isPartialSelection
-        ? `${label} (${selected.length})`
-        : `${label}...`
+      : selected.length === 1
+        ? singleSelectedLabel!
+        : selected.length > 1
+          ? `${label}: ${selected.length}`
+          : `${label}...`
     : hasSelection
-      ? `${label} (${selected.length})`
+      ? selected.length === 1
+        ? singleSelectedLabel!
+        : `${label}: ${selected.length}`
       : label
 
   useEffect(() => {
@@ -135,9 +146,12 @@ export function PreviewFilterMultiSelect({
   useEffect(() => {
     if (!open) return
 
-    function handlePointerDown(event: MouseEvent) {
+    function handlePointerDown(event: PointerEvent) {
       const target = event.target as Node
       if (rootRef.current?.contains(target) || panelRef.current?.contains(target)) return
+      // Swallow the gesture so closing a menu does not activate whatever was tapped.
+      event.preventDefault()
+      event.stopPropagation()
       setOpen(false)
     }
 
@@ -147,12 +161,12 @@ export function PreviewFilterMultiSelect({
     }
 
     updatePosition()
-    window.addEventListener('mousedown', handlePointerDown)
+    window.addEventListener('pointerdown', handlePointerDown, true)
     window.addEventListener('resize', updatePosition)
     window.addEventListener('scroll', updatePosition, true)
 
     return () => {
-      window.removeEventListener('mousedown', handlePointerDown)
+      window.removeEventListener('pointerdown', handlePointerDown, true)
       window.removeEventListener('resize', updatePosition)
       window.removeEventListener('scroll', updatePosition, true)
     }
@@ -278,7 +292,9 @@ export function PreviewFilterMultiSelect({
           padding: '0 8px',
           borderRadius: colors.panelRadius,
           background: isActive ? colors.searchBg : colors.buttonBg,
-          border: `1px solid ${isActive ? colors.accent : colors.buttonBorder}`,
+          border: `1px solid ${
+            accentBorder || isActive ? colors.accent : colors.buttonBorder
+          }`,
           color: isActive ? colors.summaryStrong : colors.buttonText,
           fontFamily: 'var(--font-dm-sans), sans-serif',
           cursor: 'pointer',

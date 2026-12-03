@@ -87,7 +87,7 @@ function sortStylesForDisplay(styles: string[]): string[] {
   })
 }
 
-function filterSelectStyle(colors: PreviewColors, active: boolean): CSSProperties {
+function filterSelectStyle(colors: PreviewColors, _active = false): CSSProperties {
   return {
     display: 'block',
     width: '100%',
@@ -102,7 +102,8 @@ function filterSelectStyle(colors: PreviewColors, active: boolean): CSSPropertie
     fontFamily: 'var(--font-dm-sans), sans-serif',
     // Keep closed selects white (not greyed) even when no value is chosen.
     background: '#ffffff',
-    border: `1px solid ${active ? colors.accent : colors.buttonBorder}`,
+    // Same green outline on every filter control.
+    border: `1px solid ${colors.accent}`,
     color: colors.summaryStrong,
     whiteSpace: 'nowrap',
     boxSizing: 'border-box',
@@ -386,7 +387,7 @@ export function MobileV2Toolbar({
               paddingLeft: 40,
               paddingRight: 12,
               background: colors.searchBg,
-              border: `1px solid ${colors.searchBorder}`,
+              border: `1px solid ${colors.accent}`,
               color: colors.searchText,
               borderRadius: colors.panelRadius,
               fontFamily: 'var(--font-dm-sans), sans-serif',
@@ -407,8 +408,10 @@ export function MobileV2Toolbar({
             onChange={applyStyleSelection}
             onSelectAll={() => updateFilters({ styles: [] })}
             selectAllLabel="All"
+            allSelectedLabel="Type: All"
             menuFontSize={MENU_FONT_SIZE}
             triggerHeight={TRIGGER_HEIGHT}
+            accentBorder
           />
         </GridCell>
 
@@ -416,7 +419,7 @@ export function MobileV2Toolbar({
           {filterOptions.stores.length > 0 ? (
             <PreviewFilterMultiSelect
               colors={colors}
-              label="Shop"
+              label="Shops"
               emptyMessage="No shops in list"
               options={filterOptions.stores}
               selected={selectedShops}
@@ -424,12 +427,14 @@ export function MobileV2Toolbar({
               onChange={applyShopSelection}
               onSelectAll={() => updateFilters({ disabledStores: [] })}
               selectAllLabel="All"
+              allSelectedLabel="Shops: All"
               menuFontSize={MENU_FONT_SIZE}
               triggerHeight={TRIGGER_HEIGHT}
+              accentBorder
             />
           ) : (
-            <select disabled aria-label="Shop" style={filterSelectStyle(colors, false)}>
-              <option>Shop</option>
+            <select disabled aria-label="Shops" style={filterSelectStyle(colors)}>
+              <option>Shops</option>
             </select>
           )}
         </GridCell>
@@ -483,8 +488,10 @@ export function MobileV2Toolbar({
             onChange={applyGrapeSelection}
             onSelectAll={() => updateFilters({ grapes: [] })}
             selectAllLabel="All"
+            allSelectedLabel="Grape: All"
             menuFontSize={MENU_FONT_SIZE}
             triggerHeight={TRIGGER_HEIGHT}
+            accentBorder
           />
         </GridCell>
 
@@ -499,8 +506,10 @@ export function MobileV2Toolbar({
             onChange={applyCountrySelection}
             onSelectAll={() => updateFilters({ regions: [] })}
             selectAllLabel="All"
+            allSelectedLabel="Country: All"
             menuFontSize={MENU_FONT_SIZE}
             triggerHeight={TRIGGER_HEIGHT}
+            accentBorder
           />
         </GridCell>
 
