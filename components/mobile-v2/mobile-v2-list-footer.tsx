@@ -53,39 +53,13 @@ export function MobileV2ListFooter({
         }}
       >
         {isLoggedIn ? (
-          <div className="mx-auto flex items-end gap-2 px-2 pt-1.5">
-            <div className="min-w-0 flex-1">
-              <MyWinesFilterBar
-                colors={colors}
-                filters={filters}
-                onFiltersChange={onFiltersChange}
-                showLabels
-              />
-            </div>
-            <div className="flex flex-shrink-0 items-center gap-1.5 pb-1">
-              <InstantTooltip label="Share your lists!" placement="top">
-                <button
-                  type="button"
-                  aria-label="Share your lists!"
-                  className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full"
-                  style={{
-                    background: visualStyle === 'trial' ? '#FFFFFF' : colors.headerAccent,
-                    border: `1px solid ${colors.buttonBorder}`,
-                    color: visualStyle === 'trial' ? colors.headerTitle : '#FFFFFF',
-                    cursor: 'pointer',
-                  }}
-                  onClick={onShareClick}
-                >
-                  <Share2 size={15} strokeWidth={2} fill="none" />
-                </button>
-              </InstantTooltip>
-              <PreviewUserMenu
-                colors={colors}
-                theme={colors.headerNavTheme}
-                userName={userName}
-                userEmail={userEmail}
-              />
-            </div>
+          <div className="mx-auto w-full px-2 pt-1.5">
+            <MyWinesFilterBar
+              colors={colors}
+              filters={filters}
+              onFiltersChange={onFiltersChange}
+              showLabels
+            />
           </div>
         ) : null}
 
@@ -138,12 +112,37 @@ export function MobileV2ListFooter({
             </FeedbackEntry>
           </nav>
 
-          {!isLoggedIn ? (
+          {isLoggedIn ? (
+            <div className="flex flex-shrink-0 items-center gap-1.5">
+              <InstantTooltip label="Share your lists!" placement="top">
+                <button
+                  type="button"
+                  aria-label="Share your lists!"
+                  className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full"
+                  style={{
+                    background: visualStyle === 'trial' ? '#FFFFFF' : colors.headerAccent,
+                    border: `1px solid ${colors.buttonBorder}`,
+                    color: visualStyle === 'trial' ? colors.headerTitle : '#FFFFFF',
+                    cursor: 'pointer',
+                  }}
+                  onClick={onShareClick}
+                >
+                  <Share2 size={15} strokeWidth={2} fill="none" />
+                </button>
+              </InstantTooltip>
+              <PreviewUserMenu
+                colors={colors}
+                theme={colors.headerNavTheme}
+                userName={userName}
+                userEmail={userEmail}
+              />
+            </div>
+          ) : (
             <div className="flex flex-shrink-0 items-center gap-2">
               <LoginNavLink theme={colors.headerNavTheme} nextPath={HOME_PATH} />
               <RegisterNavLink theme={colors.headerNavTheme} />
             </div>
-          ) : null}
+          )}
         </div>
       </footer>
     </div>

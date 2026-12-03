@@ -44,6 +44,12 @@
   font-size: 15px !important;
 }
 
+/* Shown/Hidden status is 3px smaller than the footer body scale. */
+[data-mobile-v2] footer .mobile-v2-my-wines-status,
+[data-mobile-v2] footer .mobile-v2-my-wines-status span {
+  font-size: 12px !important;
+}
+
 /* Micro: style colour ribbon, Value/Quality meter text, Vivino line. */
 [data-mobile-v2] .mobile-v2-micro,
 [data-mobile-v2] .tabular-nums {

@@ -565,7 +565,7 @@ function MyWinesFilterStatus({
   return (
     <span
       aria-hidden
-      className="pointer-events-none absolute inline-flex items-center gap-0.5"
+      className="mobile-v2-my-wines-status pointer-events-none absolute inline-flex items-center gap-0.5"
       style={{
         left: 2,
         bottom: 2,
@@ -711,7 +711,7 @@ export function MyWinesFilterBar({
             fontFamily: 'var(--font-dm-sans), sans-serif',
           }}
         >
-          Show or hide bottles based on your preferences
+          Your wines: Show or hide bottles based on your preferences
         </span>
       ) : null}
       <div
