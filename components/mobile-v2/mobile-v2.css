@@ -18,8 +18,9 @@
 }
 
 /*
- * Two type sizes only: 20px (controls / emphasis) and 15px (body / meta).
- * Remap every shared Tailwind micro-size used inside wine cards & chrome.
+ * Type scale: 18px (controls / emphasis), 15px (body / meta), 13px (micro).
+ * Remap shared Tailwind micro-sizes used inside wine cards & chrome to 15px,
+ * then override specific micro UI to 13px below.
  */
 [data-mobile-v2] .text-\[8px\],
 [data-mobile-v2] .text-\[9px\],
@@ -31,34 +32,39 @@
   font-size: 15px !important;
 }
 
-/* Wine card title — keep at the large scale. */
+/* Wine card title — large scale. */
 [data-mobile-v2] .mobile-v2-wine-title {
-  font-size: 20px !important;
+  font-size: 18px !important;
 }
 
-/* Inline micro type on meters / ribbons / footer labels / toasts. */
-[data-mobile-v2] .tabular-nums,
+/* Footer labels / toasts stay on the body scale. */
 [data-mobile-v2] footer button,
 [data-mobile-v2] footer button span,
 [data-mobile-v2] [role='status'] {
   font-size: 15px !important;
 }
 
-/* Keep filter controls + search the same height/type size (+50% from 13px). */
+/* Micro: style colour ribbon, Value/Quality meter text, Vivino line. */
+[data-mobile-v2] .mobile-v2-micro,
+[data-mobile-v2] .tabular-nums {
+  font-size: 13px !important;
+}
+
+/* Filter controls + search — large scale. */
 [data-mobile-v2] .preview-filter-panel-shell button,
 [data-mobile-v2] .preview-filter-panel-shell select,
 [data-mobile-v2] .preview-filter-panel-shell span {
-  font-size: 20px !important;
+  font-size: 18px !important;
 }
 
 [data-mobile-v2] .preview-filter-panel-shell option {
-  font-size: 20px;
+  font-size: 18px;
 }
 
 [data-mobile-v2] .preview-filter-panel-shell .mobile-v2-search-input {
   height: 45px !important;
   min-height: 45px !important;
-  font-size: 20px !important;
+  font-size: 18px !important;
   /* Kill native search chrome that can put a glyph on the right. */
   appearance: none;
   -webkit-appearance: none;

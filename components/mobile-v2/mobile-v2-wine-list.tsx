@@ -296,7 +296,7 @@ export function MobileV2WineList({
                       style={{
                         color: colors.headerTitle,
                         fontFamily: colors.headingFont,
-                        fontSize: 20,
+                        fontSize: 18,
                       }}
                     >
                       WineDiviner: Nairobi

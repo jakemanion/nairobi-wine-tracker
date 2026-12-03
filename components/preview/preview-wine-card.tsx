@@ -179,11 +179,13 @@ function StarRatingMeter({
   label,
   emptyLabel = 'No rating',
   showTitle = true,
+  mobileV2 = false,
 }: {
   starRating: number | null
   label: string
   emptyLabel?: string
   showTitle?: boolean
+  mobileV2?: boolean
 }) {
   const ratingLabel = starRating != null ? formatStarRating(starRating) : '–'
   const circle = ratingCircleStyle(starRating)
@@ -221,7 +223,13 @@ function StarRatingMeter({
           style={{
             color: circle.textColor,
             fontFamily: 'var(--font-dm-sans), sans-serif',
-            fontSize: ratingLabel.length > 3 ? 9 : ratingLabel.length > 2 ? 11 : 12,
+            fontSize: mobileV2
+              ? 13
+              : ratingLabel.length > 3
+                ? 9
+                : ratingLabel.length > 2
+                  ? 11
+                  : 12,
             letterSpacing: '-0.03em',
           }}
         >
@@ -247,8 +255,16 @@ function StarRatingMeter({
           ))}
         </div>
         <span
-          className="text-[8px] font-semibold uppercase tracking-[0.06em] leading-none"
-          style={{ color: circle.textColor, fontFamily: 'var(--font-dm-sans), sans-serif' }}
+          className={
+            mobileV2
+              ? 'mobile-v2-micro font-semibold uppercase tracking-[0.06em] leading-none'
+              : 'text-[8px] font-semibold uppercase tracking-[0.06em] leading-none'
+          }
+          style={{
+            color: circle.textColor,
+            fontFamily: 'var(--font-dm-sans), sans-serif',
+            ...(mobileV2 ? { fontSize: 13 } : null),
+          }}
         >
           {label}
         </span>
@@ -282,8 +298,16 @@ function WineStarRating({
 
   const vivinoLine = (
     <span
-      className="inline-flex items-center gap-0.5 text-[9px] font-medium leading-tight underline-offset-2 sm:leading-none"
-      style={{ color: mutedColor, fontFamily: 'var(--font-dm-sans), sans-serif' }}
+      className={
+        mobileV2
+          ? 'mobile-v2-micro inline-flex items-center gap-0.5 font-medium leading-tight underline-offset-2'
+          : 'inline-flex items-center gap-0.5 text-[9px] font-medium leading-tight underline-offset-2 sm:leading-none'
+      }
+      style={{
+        color: mutedColor,
+        fontFamily: 'var(--font-dm-sans), sans-serif',
+        ...(mobileV2 ? { fontSize: 13 } : null),
+      }}
     >
       {mobileV2 ? (
         <span>{vivinoLabel}</span>
@@ -359,6 +383,7 @@ function WineStarRating({
                 label="Value"
                 emptyLabel="No value score"
                 showTitle={false}
+                mobileV2={mobileV2}
               />
             </div>
           </InstantTooltip>
@@ -369,6 +394,7 @@ function WineStarRating({
                 label="Quality"
                 emptyLabel="No rating"
                 showTitle={false}
+                mobileV2={mobileV2}
               />
             </div>
           </InstantTooltip>
@@ -828,7 +854,7 @@ export function PreviewWineCard({
           style={{
             background: ribbon.background,
             color: ribbon.color,
-            fontSize: mobileV2 ? 15 : 9,
+            fontSize: mobileV2 ? 13 : 9,
             fontWeight: 600,
             lineHeight: 1.2,
             padding: '3px 7px',
@@ -857,9 +883,9 @@ export function PreviewWineCard({
           </div>
 
           <div
-            className={`flex-1 min-w-0 pl-0 pr-2 py-[5px] flex flex-col gap-1.5 relative sm:py-2.5 sm:pr-3.5 sm:flex-row sm:items-start sm:justify-between sm:gap-2.5 ${
-              visualStyle === 'trial' ? '' : 'sm:border-r'
-            }`}
+            className={`flex-1 min-w-0 pr-2 py-[5px] flex flex-col gap-1.5 relative sm:py-2.5 sm:pr-3.5 sm:flex-row sm:items-start sm:justify-between sm:gap-2.5 ${
+              mobileV2 ? 'pl-[2px]' : 'pl-0'
+            } ${visualStyle === 'trial' ? '' : 'sm:border-r'}`}
             style={{
               background: colors.wineInfoBg,
               boxShadow: colors.wineInfoSheen,
@@ -931,7 +957,7 @@ export function PreviewWineCard({
               style={{
                 color: infoWineName,
                 fontFamily: colors.headingFont,
-                ...(mobileV2 ? { fontSize: 20 } : null),
+                ...(mobileV2 ? { fontSize: 18 } : null),
               }}
             >
               {nameHref ? (

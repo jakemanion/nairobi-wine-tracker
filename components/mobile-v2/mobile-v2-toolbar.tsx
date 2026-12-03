@@ -44,9 +44,8 @@ type MobileV2ToolbarProps = {
 
 const GRAPE_FILTER_NONE = '__none__'
 const COUNTRY_FILTER_NONE = '__none__'
-/** Previous 13px + 50%. */
-const CONTROL_FONT_SIZE = 20
-const MENU_FONT_SIZE = 20
+const CONTROL_FONT_SIZE = 18
+const MENU_FONT_SIZE = 18
 /**
  * Explicit px — do not use FILTER_CONTROL_HEIGHT / the shared CSS var here.
  * globals.css redefines --preview-filter-bar-control-height on
@@ -363,7 +362,7 @@ export function MobileV2Toolbar({
           style={{
             color: colors.summaryText,
             fontFamily: 'var(--font-dm-sans), sans-serif',
-            fontSize: 20,
+            fontSize: 18,
           }}
         >
           Filter by Type, Shop and more to find Nairobi&apos;s best bottles
