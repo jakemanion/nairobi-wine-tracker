@@ -128,12 +128,6 @@
   width: 100%;
 }
 
-[data-mobile-v2] .preview-filter-panel-shell .mobile-v2-sort-row .mobile-v2-sort-dir {
-  flex: 0 0 45px;
-  width: 45px !important;
-  max-width: 45px;
-}
-
 /* Account menu opens upward from the footer. */
 [data-mobile-v2] footer .group\/user-menu > div.absolute {
   top: auto;

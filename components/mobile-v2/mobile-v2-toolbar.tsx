@@ -1,9 +1,8 @@
 'use client'
 
 import { useMemo, type CSSProperties, type ReactNode } from 'react'
-import { ArrowUpDown, Search, X } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import { PreviewFilterMultiSelect } from '@/components/preview/preview-filter-multi-select'
-import { InstantTooltip } from '@/components/preview/instant-tooltip'
 import { UsageTipTarget } from '@/components/preview/usage-tip-target'
 import { usePreviewTheme } from '@/components/preview/preview-theme-context'
 import type { SortCriterion, SortFieldKey } from '@/components/wine-filter-panel'
@@ -55,12 +54,23 @@ const MENU_FONT_SIZE = 18
 const CONTROL_HEIGHT_PX = 45
 const TRIGGER_HEIGHT = CONTROL_HEIGHT_PX
 
-const QUICK_SORT_OPTIONS: Array<{ key: SortFieldKey; label: string; dir: 'asc' | 'desc' }> = [
-  { key: 'value_score', label: 'Value', dir: 'desc' },
-  { key: 'winery', label: 'Producer', dir: 'asc' },
-  { key: 'wine_name', label: 'Name', dir: 'asc' },
-  { key: 'store_prices', label: 'Price', dir: 'asc' },
-  { key: 'vivino_rating', label: 'Quality', dir: 'desc' },
+const QUICK_SORT_OPTIONS: Array<{
+  value: string
+  key: SortFieldKey
+  label: string
+  dir: 'asc' | 'desc'
+}> = [
+  { value: 'value_score:desc', key: 'value_score', label: 'Value for money', dir: 'desc' },
+  { value: 'winery:asc', key: 'winery', label: 'Producer name', dir: 'asc' },
+  { value: 'wine_name:asc', key: 'wine_name', label: 'Wine name', dir: 'asc' },
+  { value: 'store_prices:asc', key: 'store_prices', label: 'Price (Lowest first)', dir: 'asc' },
+  {
+    value: 'store_prices:desc',
+    key: 'store_prices',
+    label: 'Price (Highest first)',
+    dir: 'desc',
+  },
+  { value: 'vivino_rating:desc', key: 'vivino_rating', label: 'Quality', dir: 'desc' },
 ]
 
 const STYLE_DISPLAY_ORDER = [
@@ -172,6 +182,13 @@ function MobileV2SortBar({
   onPrimarySortChange: (next: SortCriterion) => void
   onSecondarySortChange: (next: SortCriterion) => void
 }) {
+  const selectedValue =
+    QUICK_SORT_OPTIONS.find(
+      (option) => option.key === primarySort.key && option.dir === primarySort.dir,
+    )?.value ??
+    QUICK_SORT_OPTIONS.find((option) => option.key === primarySort.key)?.value ??
+    QUICK_SORT_OPTIONS[0]!.value
+
   return (
     <UsageTipTarget tipId="sort-panel" className="mobile-v2-sort-row">
       <span
@@ -189,47 +206,22 @@ function MobileV2SortBar({
       <div className="mobile-v2-sort-select-wrap">
         <select
           aria-label="Sort by"
-          value={primarySort.key}
+          value={selectedValue}
           onChange={(event) => {
-            const key = event.target.value as SortFieldKey
-            const match = QUICK_SORT_OPTIONS.find((option) => option.key === key)
-            onPrimarySortChange({ key, dir: match?.dir ?? 'asc' })
+            const match = QUICK_SORT_OPTIONS.find((option) => option.value === event.target.value)
+            if (!match) return
+            onPrimarySortChange({ key: match.key, dir: match.dir })
             onSecondarySortChange({ key: 'none', dir: 'asc' })
           }}
           style={filterSelectStyle(colors, true)}
         >
           {QUICK_SORT_OPTIONS.map((option) => (
-            <option key={option.key} value={option.key}>
+            <option key={option.value} value={option.value}>
               {option.label}
             </option>
           ))}
         </select>
       </div>
-      <InstantTooltip label="Reverse sort direction">
-        <button
-          type="button"
-          aria-label="Reverse sort direction"
-          className="mobile-v2-sort-dir inline-flex flex-shrink-0 items-center justify-center"
-          style={{
-            height: CONTROL_HEIGHT_PX,
-            width: CONTROL_HEIGHT_PX,
-            minHeight: CONTROL_HEIGHT_PX,
-            padding: 0,
-            borderRadius: colors.panelRadius,
-            cursor: 'pointer',
-            fontFamily: 'var(--font-dm-sans), sans-serif',
-            background: colors.buttonBg,
-            border: `1px solid ${colors.buttonBorder}`,
-            color: colors.buttonText,
-          }}
-          onClick={() => {
-            const reversed = primarySort.dir === 'asc' ? 'desc' : 'asc'
-            onPrimarySortChange({ ...primarySort, dir: reversed })
-          }}
-        >
-          <ArrowUpDown size={16} strokeWidth={2} />
-        </button>
-      </InstantTooltip>
     </UsageTipTarget>
   )
 }
