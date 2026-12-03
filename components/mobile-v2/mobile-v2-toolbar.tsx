@@ -280,6 +280,7 @@ export function MobileV2Toolbar({
         countryCount: filterOptions.countries.length,
         includeMyWines: false,
         searchQuery,
+        activeOnly: true,
       }),
     [
       filters,

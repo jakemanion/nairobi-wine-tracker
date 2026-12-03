@@ -249,6 +249,7 @@ export function MobileV2WineList({
         countryCount: filterOptions.countries.length,
         includeMyWines: false,
         searchQuery: appliedSearchQuery,
+        activeOnly: true,
       }).join(' · '),
     [
       appliedSearchQuery,
@@ -355,11 +356,6 @@ export function MobileV2WineList({
             >
               <SlidersHorizontal size={16} strokeWidth={2} aria-hidden />
               Back up to filters
-              {activeFilterCount > 0 ? (
-                <span aria-hidden style={{ color: colors.accent, fontWeight: 700 }}>
-                  {activeFilterCount}
-                </span>
-              ) : null}
             </button>
             <p
               className="m-0 w-full min-w-0 truncate text-center"

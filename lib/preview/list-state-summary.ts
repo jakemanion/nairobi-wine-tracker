@@ -76,6 +76,8 @@ export function buildListStateSummaryParts({
   countryCount = 0,
   includeMyWines = false,
   searchQuery = '',
+  /** When true, omit filters that are still at their default / “All” state. */
+  activeOnly = false,
 }: {
   filters: WineFilters
   resultCount: number
@@ -86,6 +88,7 @@ export function buildListStateSummaryParts({
   countryCount?: number
   includeMyWines?: boolean
   searchQuery?: string
+  activeOnly?: boolean
 }): string[] {
   const trimmedSearch = searchQuery.trim()
   const parts: string[] = [
@@ -96,23 +99,33 @@ export function buildListStateSummaryParts({
     parts.push(`Search term: [${trimmedSearch}]`)
   }
 
-  parts.push(
-    `Type: ${typeSummary(filters)}`,
-    `Shops: ${shopsSummary(filters, storeCount, stores)}`,
-  )
-
+  const typeActive = filters.styles.length > 0
+  const shopsActive = filters.disabledStores.length > 0
+  const grapesActive = filters.grapes.length > 0
+  const countriesActive = filters.regions.length > 0
   const priceMax = filters.priceMax.trim()
+
+  if (!activeOnly || typeActive) {
+    parts.push(`Type: ${typeSummary(filters)}`)
+  }
+  if (!activeOnly || shopsActive) {
+    parts.push(`Shops: ${shopsSummary(filters, storeCount, stores)}`)
+  }
   if (priceMax) {
     parts.push(`Under: ${formatKsh(priceMax)}`)
   }
-
-  parts.push(
-    `Grapes: ${grapesSummary(filters, grapeCount)}`,
-    `Countries: ${countriesSummary(filters, countryCount)}`,
-  )
+  if (!activeOnly || grapesActive) {
+    parts.push(`Grapes: ${grapesSummary(filters, grapeCount)}`)
+  }
+  if (!activeOnly || countriesActive) {
+    parts.push(`Countries: ${countriesSummary(filters, countryCount)}`)
+  }
 
   if (includeMyWines) {
-    parts.push(`Showing my wines: ${myWinesSummary(filters)}`)
+    const myWines = myWinesSummary(filters)
+    if (!activeOnly || myWines !== 'none') {
+      parts.push(`Showing my wines: ${myWines}`)
+    }
   }
 
   return parts

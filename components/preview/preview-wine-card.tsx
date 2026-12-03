@@ -702,7 +702,7 @@ export function PreviewWineCard({
   const notesInputRef = useRef<HTMLInputElement>(null)
   const hasNote = Boolean(notesDraft.trim() || review?.tasting_notes?.trim())
   const showMobileNotes = mobileV2 ? isLoggedIn : notesOpen || hasNote
-  const actionScale = mobileV2 ? 2 : 1
+  const actionScale = mobileV2 ? 1.8 : 1
   const [savingHide, setSavingHide] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const notesDirtyRef = useRef(false)
@@ -863,6 +863,17 @@ export function PreviewWineCard({
               alt={wine.name}
               priority={imagePriority}
             />
+            {mobileV2 ? (
+              <div className="absolute bottom-1 left-1 z-10">
+                <ReportErrorButton
+                  wineId={wine.id}
+                  wineLabel={`${wine.producer} ${wine.name}`.trim()}
+                  alreadyReported={hasOpenReport}
+                  scale={1.25}
+                  iconOnly
+                />
+              </div>
+            ) : null}
           </div>
 
           <div
@@ -875,39 +886,42 @@ export function PreviewWineCard({
               ...(visualStyle === 'trial' ? {} : { borderColor: colors.infoBorder }),
             }}
           >
-          {/* Mobile: flag icon bottom-right. Desktop: report + edit top-right. */}
-          <div className="absolute bottom-2 right-2 z-10 flex items-center gap-1 sm:top-2 sm:bottom-auto">
-            <ReportErrorButton
-              wineId={wine.id}
-              wineLabel={`${wine.producer} ${wine.name}`.trim()}
-              alreadyReported={hasOpenReport}
-            />
-            {isAdmin ? (
-              <InstantTooltip label="Edit in admin">
-                <a
-                  href={`/admin?wine=${encodeURIComponent(wine.id)}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`Edit ${wine.name} in admin`}
-                  className="hidden sm:inline-flex items-center gap-1 no-underline"
-                  style={{
-                    height: 18,
-                    padding: '0 6px',
-                    borderRadius: colors.panelRadius,
-                    background: colors.buttonBg,
-                    border: `1px solid ${colors.buttonBorder}`,
-                    color: colors.buttonText,
-                    fontFamily: 'var(--font-dm-sans), sans-serif',
-                    fontSize: 10,
-                    lineHeight: 1,
-                  }}
-                >
-                  <Pencil size={10} strokeWidth={2} aria-hidden />
-                  Edit
-                </a>
-              </InstantTooltip>
-            ) : null}
-          </div>
+          {/* Mobile: flag bottom-right (production). Desktop: report + edit top-right.
+              Mobile-v2 flag sits on the bottle image instead. */}
+          {mobileV2 ? null : (
+            <div className="absolute bottom-2 right-2 z-10 flex items-center gap-1 sm:top-2 sm:bottom-auto">
+              <ReportErrorButton
+                wineId={wine.id}
+                wineLabel={`${wine.producer} ${wine.name}`.trim()}
+                alreadyReported={hasOpenReport}
+              />
+              {isAdmin ? (
+                <InstantTooltip label="Edit in admin">
+                  <a
+                    href={`/admin?wine=${encodeURIComponent(wine.id)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`Edit ${wine.name} in admin`}
+                    className="hidden sm:inline-flex items-center gap-1 no-underline"
+                    style={{
+                      height: 18,
+                      padding: '0 6px',
+                      borderRadius: colors.panelRadius,
+                      background: colors.buttonBg,
+                      border: `1px solid ${colors.buttonBorder}`,
+                      color: colors.buttonText,
+                      fontFamily: 'var(--font-dm-sans), sans-serif',
+                      fontSize: 10,
+                      lineHeight: 1,
+                    }}
+                  >
+                    <Pencil size={10} strokeWidth={2} aria-hidden />
+                    Edit
+                  </a>
+                </InstantTooltip>
+              ) : null}
+            </div>
+          )}
 
           {/* Row 1 on mobile: ratings. Column on desktop. */}
           <WineStarRating
@@ -926,8 +940,16 @@ export function PreviewWineCard({
             style={{ minWidth: 0 }}
           >
             <p
-              className="text-[8px] font-semibold uppercase tracking-[0.14em] leading-none sm:text-[9px]"
-              style={{ color: infoProducer, fontFamily: 'var(--font-dm-sans), sans-serif' }}
+              className={
+                mobileV2
+                  ? 'mobile-v2-micro font-semibold uppercase tracking-[0.14em] leading-none'
+                  : 'text-[8px] font-semibold uppercase tracking-[0.14em] leading-none sm:text-[9px]'
+              }
+              style={{
+                color: infoProducer,
+                fontFamily: 'var(--font-dm-sans), sans-serif',
+                ...(mobileV2 ? { fontSize: 13 } : null),
+              }}
             >
               {wine.producer}
             </p>
@@ -1028,52 +1050,54 @@ export function PreviewWineCard({
               style={{ fontFamily: 'var(--font-dm-sans), sans-serif' }}
             >
               {wine.prices.length > 0 ? (
-                wine.prices.map((listing, index) => {
-                  const isLowest = minPrice != null && listing.price === minPrice
-                  const content = (
-                    <>
-                      <span style={{ color: colors.priceShop }}>{listing.shop}: </span>
-                      <span
-                        style={{
-                          color:
-                            isLowest && visualStyle === 'trial'
-                              ? colors.priceLow
-                              : priceAmountColor,
-                          fontWeight: isLowest ? 700 : 500,
-                        }}
-                      >
-                        {formatPrice(listing.price)}
-                      </span>
-                    </>
-                  )
-
-                  return (
-                    <span key={listing.shop}>
-                      {index > 0 ? (
-                        <span aria-hidden className="inline-block" style={{ width: 12 }} />
-                      ) : null}
-                      {listing.url ? (
-                        <a
-                          href={listing.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="whitespace-nowrap no-underline hover:underline underline-offset-2"
-                          onClick={() => {
-                            trackEvent('outbound_retailer_link_clicked', {
-                              wine_id: wine.id,
-                              store_name: listing.shop,
-                              is_lowest_price: isLowest,
-                            })
+                [...wine.prices]
+                  .sort((a, b) => a.price - b.price)
+                  .map((listing, index) => {
+                    const isLowest = minPrice != null && listing.price === minPrice
+                    const content = (
+                      <>
+                        <span style={{ color: colors.priceShop }}>{listing.shop}: </span>
+                        <span
+                          style={{
+                            color:
+                              isLowest && visualStyle === 'trial'
+                                ? colors.priceLow
+                                : priceAmountColor,
+                            fontWeight: isLowest ? 700 : 500,
                           }}
                         >
-                          {content}
-                        </a>
-                      ) : (
-                        <span className="whitespace-nowrap">{content}</span>
-                      )}
-                    </span>
-                  )
-                })
+                          {formatPrice(listing.price)}
+                        </span>
+                      </>
+                    )
+
+                    return (
+                      <span key={listing.shop}>
+                        {index > 0 ? (
+                          <span aria-hidden className="inline-block" style={{ width: 12 }} />
+                        ) : null}
+                        {listing.url ? (
+                          <a
+                            href={listing.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="whitespace-nowrap no-underline hover:underline underline-offset-2"
+                            onClick={() => {
+                              trackEvent('outbound_retailer_link_clicked', {
+                                wine_id: wine.id,
+                                store_name: listing.shop,
+                                is_lowest_price: isLowest,
+                              })
+                            }}
+                          >
+                            {content}
+                          </a>
+                        ) : (
+                          <span className="whitespace-nowrap">{content}</span>
+                        )}
+                      </span>
+                    )
+                  })
               ) : (
                 <span style={{ color: infoMuted }}>No listings</span>
               )}
