@@ -9,7 +9,7 @@ import {
   ChevronDown,
   EyeOff,
   Grape,
-  HelpCircle,
+  Minus,
   Store,
   ThumbsDown,
   ThumbsUp,
@@ -550,7 +550,7 @@ type MyWinesFilterBarProps = {
   colors: PreviewColors
   filters: WineFilters
   onFiltersChange: (filters: WineFilters) => void
-  /** Labeled layout: caption (mobile), full-width buttons with status text. */
+  /** Expanded layout: caption (mobile), full-width icon buttons with Shown/Hidden status. */
   showLabels?: boolean
 }
 
@@ -624,7 +624,7 @@ export function MyWinesFilterBar({
       kind: 'unmarked' as const,
       tip: filters.includeUnmarked ? 'Hide unmarked wines' : 'Show unmarked wines',
       onClick: () => updateFilters({ includeUnmarked: !filters.includeUnmarked }),
-      icon: showLabels ? null : <HelpCircle size={12} strokeWidth={2} />,
+      icon: <Minus size={iconSize} strokeWidth={2.5} />,
     },
     {
       key: 'bookmarked',
@@ -711,7 +711,7 @@ export function MyWinesFilterBar({
             fontFamily: 'var(--font-dm-sans), sans-serif',
           }}
         >
-          Your wines: Show or hide bottles based on your preferences
+          Show &amp; hide bottles based on your choices
         </span>
       ) : null}
       <div
@@ -734,10 +734,10 @@ export function MyWinesFilterBar({
                       display: 'flex',
                       flexDirection: 'column',
                       width: '100%',
-                      height: Math.round(CONTROL_HEIGHT * 1.75) + 14,
-                      minHeight: Math.round(CONTROL_HEIGHT * 1.75) + 14,
-                      padding: '4px 2px 12px',
-                      gap: 2,
+                      height: Math.round(CONTROL_HEIGHT * 1.5) + 12,
+                      minHeight: Math.round(CONTROL_HEIGHT * 1.5) + 12,
+                      padding: '6px 2px 14px',
+                      gap: 0,
                       fontSize: 8,
                       fontWeight: 500,
                       lineHeight: 1,
@@ -754,18 +754,6 @@ export function MyWinesFilterBar({
               onClick={item.onClick}
             >
               {item.icon}
-              {showLabels ? (
-                <span
-                  style={{
-                    lineHeight: 1.1,
-                    display: 'block',
-                    textAlign: 'center',
-                    maxWidth: '100%',
-                  }}
-                >
-                  {item.label}
-                </span>
-              ) : null}
               {showLabels ? (
                 <MyWinesFilterStatus colors={colors} active={item.active} />
               ) : item.active ? (

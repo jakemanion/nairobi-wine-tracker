@@ -53,7 +53,7 @@ export function MobileV2ListFooter({
         }}
       >
         {isLoggedIn ? (
-          <div className="mx-auto w-full px-2 pt-1.5">
+          <div className="mx-auto w-full pl-[18px] pr-2 pt-1.5">
             <MyWinesFilterBar
               colors={colors}
               filters={filters}

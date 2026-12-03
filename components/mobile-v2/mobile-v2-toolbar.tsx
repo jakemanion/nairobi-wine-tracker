@@ -171,6 +171,40 @@ function GridCell({ children, tipId }: { children: ReactNode; tipId?: UsageTipId
   )
 }
 
+function FilterSelectClear({
+  colors,
+  label,
+  onClear,
+}: {
+  colors: PreviewColors
+  label: string
+  onClear: () => void
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      className="mobile-v2-search-clear absolute top-1/2 inline-flex -translate-y-1/2 items-center justify-center rounded-sm hover:opacity-80"
+      style={{
+        right: 28,
+        color: colors.muted,
+        background: 'transparent',
+        border: 'none',
+        padding: 4,
+        cursor: 'pointer',
+        zIndex: 1,
+      }}
+      onClick={(event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        onClear()
+      }}
+    >
+      <X className="h-3 w-3" />
+    </button>
+  )
+}
+
 function MobileV2SortBar({
   colors,
   primarySort,
@@ -450,41 +484,65 @@ export function MobileV2Toolbar({
         </GridCell>
 
         <GridCell tipId="best-under-panel">
-          <select
-            aria-label="Tools"
-            value={toolsValue}
-            onChange={(event) => applyToolsSelection(event.target.value)}
-            style={filterSelectStyle(colors, Boolean(toolsValue))}
-          >
-            <option value="">Tools</option>
-            <optgroup label="Best bottles under…">
-              {BEST_UNDER_PRICE_PRESETS.map((price) => (
-                <option key={price} value={`best-under:${price}`}>
-                  Best under {price.toLocaleString()} KSh
-                </option>
-              ))}
-            </optgroup>
-            <option value="our-picks">Our Picks only</option>
-          </select>
+          <div className="relative min-w-0">
+            <select
+              aria-label="Tools"
+              value={toolsValue}
+              onChange={(event) => applyToolsSelection(event.target.value)}
+              style={{
+                ...filterSelectStyle(colors, Boolean(toolsValue)),
+                ...(toolsValue ? { paddingRight: 48 } : null),
+              }}
+            >
+              <option value="">Tools</option>
+              <optgroup label="Best bottles under…">
+                {BEST_UNDER_PRICE_PRESETS.map((price) => (
+                  <option key={price} value={`best-under:${price}`}>
+                    Best under {price.toLocaleString()} KSh
+                  </option>
+                ))}
+              </optgroup>
+              <option value="our-picks">Our Picks only</option>
+            </select>
+            {toolsValue ? (
+              <FilterSelectClear
+                colors={colors}
+                label="Clear tools"
+                onClear={() => applyToolsSelection('')}
+              />
+            ) : null}
+          </div>
         </GridCell>
 
         <GridCell tipId="highest-price-filter">
-          <select
-            aria-label="Highest price"
-            value={bestUnderValue ? '' : filters.priceMax.trim() || ''}
-            onChange={(event) => updateFilters({ priceMax: event.target.value })}
-            style={filterSelectStyle(
-              colors,
-              Boolean(filters.priceMax.trim() && !bestUnderValue),
-            )}
-          >
-            <option value="">Price limit</option>
-            {buildPriceOptions(priceMaxBound).map((price) => (
-              <option key={price} value={String(price)}>
-                Up to {price.toLocaleString()} KSh
-              </option>
-            ))}
-          </select>
+          <div className="relative min-w-0">
+            <select
+              aria-label="Highest price"
+              value={bestUnderValue ? '' : filters.priceMax.trim() || ''}
+              onChange={(event) => updateFilters({ priceMax: event.target.value })}
+              style={{
+                ...filterSelectStyle(
+                  colors,
+                  Boolean(filters.priceMax.trim() && !bestUnderValue),
+                ),
+                ...(filters.priceMax.trim() && !bestUnderValue ? { paddingRight: 48 } : null),
+              }}
+            >
+              <option value="">Price limit</option>
+              {buildPriceOptions(priceMaxBound).map((price) => (
+                <option key={price} value={String(price)}>
+                  Up to {price.toLocaleString()} KSh
+                </option>
+              ))}
+            </select>
+            {filters.priceMax.trim() && !bestUnderValue ? (
+              <FilterSelectClear
+                colors={colors}
+                label="Clear price limit"
+                onClear={() => updateFilters({ priceMax: '' })}
+              />
+            ) : null}
+          </div>
         </GridCell>
 
         <GridCell tipId="grapes-filter">
