@@ -13,7 +13,7 @@ import { usePreviewTheme } from '@/components/preview/preview-theme-context'
 import type { PreviewColors } from '@/lib/preview/preview-colors'
 import type { WineFilters } from '@/lib/wine-filters'
 
-const MOBILE_V2_PATH = '/mobile-v2'
+const HOME_PATH = '/'
 
 type MobileV2ListFooterProps = {
   colors: PreviewColors
@@ -140,7 +140,7 @@ export function MobileV2ListFooter({
 
           {!isLoggedIn ? (
             <div className="flex flex-shrink-0 items-center gap-2">
-              <LoginNavLink theme={colors.headerNavTheme} nextPath={MOBILE_V2_PATH} />
+              <LoginNavLink theme={colors.headerNavTheme} nextPath={HOME_PATH} />
               <RegisterNavLink theme={colors.headerNavTheme} />
             </div>
           ) : null}

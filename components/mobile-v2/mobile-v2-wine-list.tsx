@@ -1,11 +1,11 @@
 'use client'
 
 /**
- * Temporary mobile redesign baseline — forked from PreviewWineList.
- * Edit styles here (and under components/mobile-v2/) without touching production `/`.
- * When ready, promote by wiring this (or merged styles) into app/page.tsx.
+ * Primary mobile wine list (served from `/` below the `sm` breakpoint).
+ * Desktop continues to use PreviewWineList.
  */
 
+import '@/components/mobile-v2/mobile-v2.css'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { SlidersHorizontal } from 'lucide-react'
 import { BrandLogo } from '@/components/brand-logo'
