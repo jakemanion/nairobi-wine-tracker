@@ -409,7 +409,7 @@ export function MobileV2WineList({
       </div>
 
       <main
-        className="mx-auto flex w-full flex-1 flex-col py-5 px-3"
+        className={`mx-auto flex w-full flex-1 flex-col py-5 pr-3 ${isLoggedIn ? 'pl-7' : 'pl-3'}`}
         style={{ maxWidth: MOBILE_V2_CONTENT_MAX_WIDTH, gap: listGapPx }}
       >
         {previewWines.length === 0 ? (

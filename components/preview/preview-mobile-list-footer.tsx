@@ -31,7 +31,7 @@ export function PreviewMobileListFooter({
           boxShadow: '0 -4px 16px rgba(0,0,0,0.12)',
         }}
       >
-        <div className="mx-auto pt-1.5" style={{ maxWidth: '54.625rem' }}>
+        <div className="mx-auto px-3 pt-1.5" style={{ maxWidth: '54.625rem' }}>
           <MyWinesFilterBar
             colors={colors}
             filters={filters}
