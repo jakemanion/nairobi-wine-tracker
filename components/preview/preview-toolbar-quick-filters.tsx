@@ -753,6 +753,17 @@ export function MyWinesFilterBar({
           </div>
         </div>
       ) : null}
+      {showLabels ? (
+        <span
+          className="w-full px-2 pb-0.5 text-center text-[8px] font-medium leading-tight"
+          style={{
+            color: colors.summaryText,
+            fontFamily: 'var(--font-dm-sans), sans-serif',
+          }}
+        >
+          Show or hide wines based on your preferences
+        </span>
+      ) : null}
       <div
         className={
           showLabels

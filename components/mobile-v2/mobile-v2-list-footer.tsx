@@ -36,14 +36,18 @@ export function MobileV2ListFooter({
   onShareClick,
 }: MobileV2ListFooterProps) {
   const { visualStyle } = usePreviewTheme()
-  const linkStyle = {
+  const mutedLinkStyle = {
+    color: colors.summaryText,
+    fontFamily: 'var(--font-dm-sans), sans-serif',
+  } as const
+  const menuLinkStyle = {
     color: colors.headerAccent,
     fontFamily: 'var(--font-dm-sans), sans-serif',
   } as const
 
   return (
     <div>
-      <div className={isLoggedIn ? 'h-[6.25rem] shrink-0' : 'h-[3.25rem] shrink-0'} aria-hidden />
+      <div className={isLoggedIn ? 'h-[7.25rem] shrink-0' : 'h-[3.25rem] shrink-0'} aria-hidden />
       <footer
         className="fixed bottom-0 left-0 right-0 z-40"
         style={{
@@ -72,8 +76,8 @@ export function MobileV2ListFooter({
           <nav aria-label="Legal and feedback" className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
             <details className="relative">
               <summary
-                className="cursor-pointer list-none text-[15px] font-semibold underline-offset-2 hover:underline [&::-webkit-details-marker]:hidden"
-                style={linkStyle}
+                className="cursor-pointer list-none text-[15px] font-medium underline-offset-2 hover:underline [&::-webkit-details-marker]:hidden"
+                style={mutedLinkStyle}
               >
                 Legal
               </summary>
@@ -91,7 +95,7 @@ export function MobileV2ListFooter({
                     key={link.href}
                     href={link.href}
                     className="rounded px-2 py-1.5 text-[15px] no-underline hover:underline underline-offset-2"
-                    style={linkStyle}
+                    style={menuLinkStyle}
                   >
                     {link.label}
                   </Link>
@@ -103,8 +107,8 @@ export function MobileV2ListFooter({
                 <button
                   type="button"
                   onClick={openFeedback}
-                  className="border-0 bg-transparent p-0 text-[15px] font-semibold underline-offset-2 hover:underline"
-                  style={{ ...linkStyle, cursor: 'pointer' }}
+                  className="border-0 bg-transparent p-0 text-[15px] font-medium underline-offset-2 hover:underline"
+                  style={{ ...mutedLinkStyle, cursor: 'pointer' }}
                 >
                   Feedback
                 </button>
@@ -114,20 +118,25 @@ export function MobileV2ListFooter({
 
           {isLoggedIn ? (
             <div className="flex flex-shrink-0 items-center gap-1.5">
-              <InstantTooltip label="Share your lists!" placement="top">
+              <InstantTooltip label="Share your list" placement="top">
                 <button
                   type="button"
-                  aria-label="Share your lists!"
-                  className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full"
+                  aria-label="Share your list"
+                  className="inline-flex h-9 flex-shrink-0 items-center gap-1.5 rounded-full px-2.5"
                   style={{
                     background: visualStyle === 'trial' ? '#FFFFFF' : colors.headerAccent,
                     border: `1px solid ${colors.buttonBorder}`,
                     color: visualStyle === 'trial' ? colors.headerTitle : '#FFFFFF',
                     cursor: 'pointer',
+                    fontFamily: 'var(--font-dm-sans), sans-serif',
+                    fontSize: 12,
+                    fontWeight: 600,
+                    lineHeight: 1,
                   }}
                   onClick={onShareClick}
                 >
                   <Share2 size={15} strokeWidth={2} fill="none" />
+                  Share your list
                 </button>
               </InstantTooltip>
               <PreviewUserMenu
