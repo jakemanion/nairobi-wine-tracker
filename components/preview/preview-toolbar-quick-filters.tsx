@@ -1,15 +1,21 @@
 'use client'
 
-import { useState, type CSSProperties, type ReactNode, type SelectHTMLAttributes } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type SelectHTMLAttributes,
+} from 'react'
 import {
   ArrowUpDown,
   Banknote,
   Bookmark,
-  Check,
   ChevronDown,
+  CircleHelp,
   EyeOff,
   Grape,
-  Minus,
   Store,
   ThumbsDown,
   ThumbsUp,
@@ -550,54 +556,39 @@ type MyWinesFilterBarProps = {
   colors: PreviewColors
   filters: WineFilters
   onFiltersChange: (filters: WineFilters) => void
-  /** Expanded layout: caption (mobile), full-width icon buttons with Shown/Hidden status. */
+  /** Mobile footer / labeled layout: icon-only toggles with toast feedback. */
   showLabels?: boolean
 }
 
-/** Bottom-left Shown/Hidden status next to the on-state tick (labeled My wines buttons). */
-function MyWinesFilterStatus({
-  colors,
-  active,
-}: {
-  colors: PreviewColors
-  active: boolean
-}) {
-  return (
-    <span
-      aria-hidden
-      className="mobile-v2-my-wines-status pointer-events-none absolute inline-flex items-center gap-0.5"
-      style={{
-        left: 2,
-        bottom: 2,
-        fontFamily: 'var(--font-dm-sans), sans-serif',
-        fontSize: 7,
-        fontWeight: 600,
-        lineHeight: 1,
-        letterSpacing: '0.02em',
-        color: 'currentColor',
-        opacity: active ? 1 : 0.85,
-      }}
-    >
-      {active ? (
-        <span
-          className="inline-flex items-center justify-center"
-          style={{
-            width: 10,
-            height: 10,
-            borderRadius: '50%',
-            background: '#ffffff',
-            boxShadow: `0 0 0 1px ${colors.buttonBorder ?? colors.controlIdleBorder}`,
-            flexShrink: 0,
-          }}
-        >
-          <Check size={8} strokeWidth={2.5} style={{ color: colors.accent }} />
-        </span>
-      ) : null}
-      <span style={{ position: 'relative', top: 2 }}>
-        {active ? 'Shown' : 'Hidden'}
-      </span>
-    </span>
-  )
+const MY_WINES_ICON_OFF = '#C4C4CE'
+const MY_WINES_TOAST_MS = 2500
+
+type MyWinesFilterKey = 'unmarked' | 'bookmarked' | 'buyAgain' | 'dontBuy' | 'ignored'
+
+function myWinesToggleToast(key: MyWinesFilterKey, nextActive: boolean): string {
+  const showing = nextActive ? 'Showing' : 'Hiding'
+  switch (key) {
+    case 'unmarked':
+      return `${showing} unmarked wines`
+    case 'bookmarked':
+      return `${showing} wines you've bookmarked`
+    case 'buyAgain':
+      return `${showing} wines you'd Buy Again`
+    case 'dontBuy':
+      return `${showing} wines you wouldn't Buy Again`
+    case 'ignored':
+      return `${showing} wines you've hidden`
+  }
+}
+
+function myWinesIconColor(
+  kind: ReviewFilterKind,
+  active: boolean,
+  trial: boolean,
+): string {
+  if (!active) return MY_WINES_ICON_OFF
+  if (kind === 'unmarked') return '#7878A0'
+  return (trial ? TRIAL_REVIEW_FILTER_COLORS : REVIEW_FILTER_COLORS)[kind].color
 }
 
 /** Review-status quick filters used in the My wines tab and mobile footer. */
@@ -609,30 +600,60 @@ export function MyWinesFilterBar({
 }: MyWinesFilterBarProps) {
   const { visualStyle } = usePreviewTheme()
   const trial = visualStyle === 'trial'
+  const [toastMessage, setToastMessage] = useState<string | null>(null)
+  const toastTimerRef = useRef<number | null>(null)
 
-  function updateFilters(patch: Partial<WineFilters>) {
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current != null) window.clearTimeout(toastTimerRef.current)
+    }
+  }, [])
+
+  function showToggleToast(message: string) {
+    if (toastTimerRef.current != null) window.clearTimeout(toastTimerRef.current)
+    setToastMessage(message)
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMessage(null)
+      toastTimerRef.current = null
+    }, MY_WINES_TOAST_MS)
+  }
+
+  function updateFilters(patch: Partial<WineFilters>, toastKey?: MyWinesFilterKey, nextActive?: boolean) {
     onFiltersChange({ ...filters, ...patch })
+    if (showLabels && toastKey != null && nextActive != null) {
+      showToggleToast(myWinesToggleToast(toastKey, nextActive))
+    }
   }
 
   const iconSize = showLabels ? Math.round(11 * 1.75) : 11
 
   const items = [
     {
-      key: 'unmarked',
+      key: 'unmarked' as const,
       label: 'Unmarked',
       active: filters.includeUnmarked,
       kind: 'unmarked' as const,
       tip: filters.includeUnmarked ? 'Hide unmarked wines' : 'Show unmarked wines',
-      onClick: () => updateFilters({ includeUnmarked: !filters.includeUnmarked }),
-      icon: <Minus size={iconSize} strokeWidth={2.5} />,
+      onClick: () =>
+        updateFilters(
+          { includeUnmarked: !filters.includeUnmarked },
+          'unmarked',
+          !filters.includeUnmarked,
+        ),
+      icon: <CircleHelp size={iconSize} strokeWidth={2} />,
     },
     {
-      key: 'bookmarked',
+      key: 'bookmarked' as const,
       label: 'Bookmarked',
       active: filters.includeBookmarked,
       kind: 'wishlist' as const,
       tip: filters.includeBookmarked ? 'Hide bookmarked wines' : 'Show bookmarked wines',
-      onClick: () => updateFilters({ includeBookmarked: !filters.includeBookmarked }),
+      onClick: () =>
+        updateFilters(
+          { includeBookmarked: !filters.includeBookmarked },
+          'bookmarked',
+          !filters.includeBookmarked,
+        ),
       icon: (
         <Bookmark
           size={iconSize}
@@ -643,12 +664,17 @@ export function MyWinesFilterBar({
       ),
     },
     {
-      key: 'buyAgain',
+      key: 'buyAgain' as const,
       label: 'Buy Again',
       active: filters.includeBuyAgain,
       kind: 'thumbsUp' as const,
       tip: filters.includeBuyAgain ? 'Hide buy again wines' : 'Show buy again wines',
-      onClick: () => updateFilters({ includeBuyAgain: !filters.includeBuyAgain }),
+      onClick: () =>
+        updateFilters(
+          { includeBuyAgain: !filters.includeBuyAgain },
+          'buyAgain',
+          !filters.includeBuyAgain,
+        ),
       icon: (
         <ThumbsUp
           size={iconSize}
@@ -659,14 +685,19 @@ export function MyWinesFilterBar({
       ),
     },
     {
-      key: 'dontBuy',
+      key: 'dontBuy' as const,
       label: "Don't buy again",
       active: filters.includeDontBuyAgain,
       kind: 'thumbsDown' as const,
       tip: filters.includeDontBuyAgain
         ? "Hide don't buy again wines"
         : "Show don't buy again wines",
-      onClick: () => updateFilters({ includeDontBuyAgain: !filters.includeDontBuyAgain }),
+      onClick: () =>
+        updateFilters(
+          { includeDontBuyAgain: !filters.includeDontBuyAgain },
+          'dontBuy',
+          !filters.includeDontBuyAgain,
+        ),
       icon: (
         <ThumbsDown
           size={iconSize}
@@ -677,12 +708,13 @@ export function MyWinesFilterBar({
       ),
     },
     {
-      key: 'ignored',
+      key: 'ignored' as const,
       label: 'Ignored',
       active: filters.includeHidden,
       kind: 'hide' as const,
       tip: filters.includeHidden ? 'Hide hidden wines' : 'Show hidden wines',
-      onClick: () => updateFilters({ includeHidden: !filters.includeHidden }),
+      onClick: () =>
+        updateFilters({ includeHidden: !filters.includeHidden }, 'ignored', !filters.includeHidden),
       icon: (
         <EyeOff
           size={iconSize}
@@ -699,20 +731,27 @@ export function MyWinesFilterBar({
       tipId="my-wines-filters"
       className={
         showLabels
-          ? 'flex w-full min-w-0 flex-col items-stretch gap-1'
+          ? 'relative flex w-full min-w-0 flex-col items-stretch'
           : 'flex items-center gap-1.5 self-center'
       }
     >
-      {showLabels ? (
-        <span
-          className="px-2 text-center text-[8px] font-medium leading-tight sm:hidden"
-          style={{
-            color: colors.summaryText,
-            fontFamily: 'var(--font-dm-sans), sans-serif',
-          }}
-        >
-          Show &amp; hide bottles based on your choices
-        </span>
+      {showLabels && toastMessage ? (
+        <div className="pointer-events-none absolute bottom-full left-0 right-0 z-50 mb-2 flex justify-center px-3">
+          <div
+            role="status"
+            aria-live="polite"
+            className="max-w-md rounded-md px-2.5 py-1.5 shadow-md"
+            style={{
+              background: BRAND_GREEN,
+              color: '#FFFFFF',
+              fontFamily: 'var(--font-dm-sans), sans-serif',
+              fontSize: 11,
+              lineHeight: 1.35,
+            }}
+          >
+            {toastMessage}
+          </div>
+        </div>
       ) : null}
       <div
         className={
@@ -727,38 +766,31 @@ export function MyWinesFilterBar({
               type="button"
               aria-label={item.tip}
               aria-pressed={item.active}
-              style={{
-                ...reviewFilterButtonStyle(colors, item.active, item.kind, trial),
-                ...(showLabels
+              style={
+                showLabels
                   ? {
                       display: 'flex',
-                      flexDirection: 'column',
-                      width: '100%',
-                      height: Math.round(CONTROL_HEIGHT * 1.5) + 12,
-                      minHeight: Math.round(CONTROL_HEIGHT * 1.5) + 12,
-                      padding: '6px 2px 14px',
-                      gap: 0,
-                      fontSize: 8,
-                      fontWeight: 500,
-                      lineHeight: 1,
-                      borderRadius: 0,
-                      opacity: item.active ? 1 : 0.45,
                       alignItems: 'center',
                       justifyContent: 'center',
+                      width: '100%',
+                      height: Math.round(CONTROL_HEIGHT * 1.5) + 4,
+                      minHeight: Math.round(CONTROL_HEIGHT * 1.5) + 4,
+                      padding: '6px 2px',
+                      background: 'transparent',
+                      border: 'none',
+                      borderRadius: 0,
+                      boxShadow: 'none',
+                      color: myWinesIconColor(item.kind, item.active, trial),
+                      cursor: 'pointer',
+                      fontFamily: 'var(--font-dm-sans), sans-serif',
                       boxSizing: 'border-box',
-                      whiteSpace: 'normal',
-                      textAlign: 'center',
                     }
-                  : {}),
-              }}
+                  : reviewFilterButtonStyle(colors, item.active, item.kind, trial)
+              }
               onClick={item.onClick}
             >
               {item.icon}
-              {showLabels ? (
-                <MyWinesFilterStatus colors={colors} active={item.active} />
-              ) : item.active ? (
-                <ReviewOnTick colors={colors} />
-              ) : null}
+              {!showLabels && item.active ? <ReviewOnTick colors={colors} /> : null}
             </button>
           )
 

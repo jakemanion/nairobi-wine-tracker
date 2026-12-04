@@ -43,7 +43,7 @@ export function MobileV2ListFooter({
 
   return (
     <div>
-      <div className={isLoggedIn ? 'h-[9.5rem] shrink-0' : 'h-[3.25rem] shrink-0'} aria-hidden />
+      <div className={isLoggedIn ? 'h-[6.25rem] shrink-0' : 'h-[3.25rem] shrink-0'} aria-hidden />
       <footer
         className="fixed bottom-0 left-0 right-0 z-40"
         style={{
