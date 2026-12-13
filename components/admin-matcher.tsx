@@ -1053,6 +1053,9 @@ export function AdminMatcher({
   const wineRowRefs = useRef(new Map<string, HTMLDivElement>())
   const canonicalScrollRef = useRef<HTMLDivElement>(null)
   const didFocusWineRef = useRef(false)
+  const listingRowRefs = useRef(new Map<string, HTMLDivElement>())
+  const listingScrollRef = useRef<HTMLDivElement>(null)
+  const lastScrolledListingWineIdRef = useRef<string | null>(null)
 
   const showMatchSuggestions = Boolean(selectedListing && !selectedListing.wine_id)
   const showImportMatchSuggestions = Boolean(
@@ -1084,6 +1087,33 @@ export function AdminMatcher({
 
     scrollContainerToElement(container, row, MATCHED_WINE_SCROLL_MS)
   }, [selectedListing, selectedListingId, selectedWineId])
+
+  useEffect(() => {
+    if (!selectedWineId) {
+      lastScrolledListingWineIdRef.current = null
+      return
+    }
+    if (lastScrolledListingWineIdRef.current === selectedWineId) return
+    // Selecting a listing also selects its wine; keep the user's selected listing in view.
+    if (selectedListing?.wine_id === selectedWineId) {
+      lastScrolledListingWineIdRef.current = selectedWineId
+      return
+    }
+
+    const container = listingScrollRef.current
+    if (!container) return
+
+    for (const group of groupedListings) {
+      for (const listing of group.listings) {
+        if (listing.wine_id !== selectedWineId) continue
+        const row = listingRowRefs.current.get(listing.id)
+        if (!row) continue
+        lastScrolledListingWineIdRef.current = selectedWineId
+        scrollContainerToElement(container, row, MATCHED_WINE_SCROLL_MS)
+        return
+      }
+    }
+  }, [groupedListings, selectedListing, selectedWineId])
 
   useLayoutEffect(() => {
     if (!focusWineId || didFocusWineRef.current) return
@@ -2409,7 +2439,7 @@ export function AdminMatcher({
               )}
             </div>
           )}
-          <div style={scrollStyle}>
+          <div ref={listingScrollRef} style={scrollStyle}>
             {groupedListings.length === 0 ? (
               <p style={{ color: '#888', fontSize: 12, margin: 0 }}>
                 {unmatchedOnly ? 'No unmatched listings.' : 'No store listings yet.'}
@@ -2464,6 +2494,10 @@ export function AdminMatcher({
                       return (
                         <div
                           key={listing.id}
+                          ref={(element) => {
+                            if (element) listingRowRefs.current.set(listing.id, element)
+                            else listingRowRefs.current.delete(listing.id)
+                          }}
                           role="button"
                           tabIndex={0}
                           onClick={() => selectListing(listing)}
