@@ -1169,6 +1169,22 @@ export function AdminMatcher({
   function selectWine(wine: WineRecord) {
     setSelectedWineId(wine.id)
     setMatchError(null)
+
+    // Expand collapsed store groups so the linked listing can be scrolled into view.
+    const linkedStoreNames = new Set<string>()
+    for (const group of groupedListings) {
+      if (group.listings.some((listing) => listing.wine_id === wine.id)) {
+        linkedStoreNames.add(group.storeName)
+      }
+    }
+    if (linkedStoreNames.size > 0) {
+      setCollapsedStores((current) => {
+        if (![...linkedStoreNames].some((name) => current.has(name))) return current
+        const next = new Set(current)
+        for (const name of linkedStoreNames) next.delete(name)
+        return next
+      })
+    }
   }
 
   function toggleWineSelection(wine: WineRecord) {
