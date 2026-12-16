@@ -1,5 +1,6 @@
 import type { WineRow } from '@/components/wine-table'
 import { filterWines, type WineFilters } from '@/lib/wine-filters'
+import type { StyleQualityOffsetTable } from '@/lib/ratings/quality-rating'
 import {
   createWineSearchIndex,
   hasActiveWineSearch,
@@ -16,11 +17,12 @@ export function selectWinesForList<T extends WineRow>(
   searchQuery: string,
   filters: WineFilters,
   index?: ReturnType<typeof createWineSearchIndex<T>>,
+  styleOffsets?: StyleQualityOffsetTable | null,
 ): T[] {
   if (!hasActiveWineSearch(searchQuery)) {
-    return filterWines(wines, filters)
+    return filterWines(wines, filters, styleOffsets)
   }
 
   const searched = searchWinesFromIndex(index ?? createWineSearchIndex(wines), searchQuery)
-  return filterWines(searched, filters)
+  return filterWines(searched, filters, styleOffsets)
 }

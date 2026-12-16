@@ -30,6 +30,7 @@ import type { SortCriterion } from '@/components/wine-filter-panel'
 import type { WineReview, WineRow } from '@/components/wine-table'
 import { sortWines } from '@/components/wine-table'
 import { withComputedValueScore } from '@/lib/calculate-value-score'
+import type { StyleQualityOffsetTable } from '@/lib/ratings/quality-rating'
 import type { ValueScoreAnchor } from '@/lib/ratings/value-anchors'
 import { trackEvent } from '@/lib/analytics'
 import {
@@ -62,6 +63,7 @@ type PreviewWineListProps = {
   userEmail: string
   reportedWineIds?: string[]
   valueAnchors?: ValueScoreAnchor[]
+  styleOffsets?: StyleQualityOffsetTable
 }
 
 function updateWineReview(
@@ -85,10 +87,11 @@ export function PreviewWineList({
   userEmail,
   reportedWineIds = [],
   valueAnchors,
+  styleOffsets,
 }: PreviewWineListProps) {
   const { colors, visualStyle } = usePreviewTheme()
   const [wines, setWines] = useState<DisplayWineRow[]>(() =>
-    initialWines.map((wine) => withComputedValueScore(wine, valueAnchors)),
+    initialWines.map((wine) => withComputedValueScore(wine, valueAnchors, styleOffsets)),
   )
   const reportedWineIdSet = useMemo(() => new Set(reportedWineIds), [reportedWineIds])
   const [filters, setFilters] = useState<WineFilters>(EMPTY_WINE_FILTERS)
@@ -120,18 +123,18 @@ export function PreviewWineList({
   const searchIndex = useMemo(() => createWineSearchIndex(wines), [wines])
 
   const filtered = useMemo(
-    () => selectWinesForList(wines, appliedSearchQuery, filters, searchIndex),
-    [appliedSearchQuery, filters, searchIndex, wines],
+    () => selectWinesForList(wines, appliedSearchQuery, filters, searchIndex, styleOffsets),
+    [appliedSearchQuery, filters, searchIndex, styleOffsets, wines],
   )
 
   const sorted = useMemo(() => {
     if (hasActiveWineSearch(appliedSearchQuery)) return filtered
-    return sortWines(filtered, primarySort, secondarySort)
-  }, [appliedSearchQuery, filtered, primarySort, secondarySort])
+    return sortWines(filtered, primarySort, secondarySort, styleOffsets)
+  }, [appliedSearchQuery, filtered, primarySort, secondarySort, styleOffsets])
 
   const previewWines = useMemo(
-    () => sorted.map((wine) => toPreviewWineCard(wine, valueAnchors)),
-    [sorted, valueAnchors],
+    () => sorted.map((wine) => toPreviewWineCard(wine, valueAnchors, styleOffsets)),
+    [sorted, styleOffsets, valueAnchors],
   )
 
   useEffect(() => {

@@ -1,6 +1,9 @@
 import type { SortCriterion, SortDir, SortFieldKey } from '@/components/wine-filter-panel'
 import { minWinePriceKES } from '@/lib/calculate-value-score'
-import { effectiveQualityRating } from '@/lib/ratings/quality-rating'
+import {
+  effectiveQualityRating,
+  type StyleQualityOffsetTable,
+} from '@/lib/ratings/quality-rating'
 
 export type WineReview = {
   id: string
@@ -98,7 +101,12 @@ function compareEmptyLast(aEmpty: boolean, bEmpty: boolean, body: () => number):
   return body()
 }
 
-function compareWineField(a: DisplayWineRow, b: DisplayWineRow, key: SortFieldKey): number {
+function compareWineField(
+  a: DisplayWineRow,
+  b: DisplayWineRow,
+  key: SortFieldKey,
+  styleOffsets?: StyleQualityOffsetTable | null,
+): number {
   switch (key) {
     case 'winery': {
       const as = str(a.producer).toLowerCase()
@@ -136,8 +144,8 @@ function compareWineField(a: DisplayWineRow, b: DisplayWineRow, key: SortFieldKe
       return compareEmptyLast(!as, !bs, () => as.localeCompare(bs, undefined, { sensitivity: 'base' }))
     }
     case 'vivino_rating': {
-      const an = effectiveQualityRating(a)
-      const bn = effectiveQualityRating(b)
+      const an = effectiveQualityRating(a, styleOffsets)
+      const bn = effectiveQualityRating(b, styleOffsets)
       const qualityCmp = compareEmptyLast(
         an == null,
         bn == null,
@@ -185,7 +193,11 @@ function compareWineField(a: DisplayWineRow, b: DisplayWineRow, key: SortFieldKe
   }
 }
 
-function isSortFieldEmpty(wine: DisplayWineRow, key: SortFieldKey): boolean {
+function isSortFieldEmpty(
+  wine: DisplayWineRow,
+  key: SortFieldKey,
+  styleOffsets?: StyleQualityOffsetTable | null,
+): boolean {
   switch (key) {
     case 'winery':
       return !str(wine.producer)
@@ -202,7 +214,7 @@ function isSortFieldEmpty(wine: DisplayWineRow, key: SortFieldKey): boolean {
     case 'style':
       return !str(wine.style)
     case 'vivino_rating':
-      return effectiveQualityRating(wine) == null
+      return effectiveQualityRating(wine, styleOffsets) == null
     case 'value_score':
       return wine.valueScore == null
     case 'store_prices':
@@ -225,6 +237,7 @@ function compareByCriterion(
   b: DisplayWineRow,
   key: SortFieldKey,
   dir: SortDir,
+  styleOffsets?: StyleQualityOffsetTable | null,
 ): number {
   if (key === 'value_score') {
     const an = a.valueScore
@@ -235,9 +248,11 @@ function compareByCriterion(
     return dir === 'desc' ? bn - an : an - bn
   }
 
-  const ascending = compareWineField(a, b, key)
+  const ascending = compareWineField(a, b, key, styleOffsets)
   if (ascending === 0) return 0
-  if (isSortFieldEmpty(a, key) || isSortFieldEmpty(b, key)) return ascending
+  if (isSortFieldEmpty(a, key, styleOffsets) || isSortFieldEmpty(b, key, styleOffsets)) {
+    return ascending
+  }
 
   return dir === 'asc' ? ascending : -ascending
 }
@@ -246,15 +261,16 @@ export function sortWines(
   rows: DisplayWineRow[],
   primary: SortCriterion,
   secondary: SortCriterion,
+  styleOffsets?: StyleQualityOffsetTable | null,
 ): DisplayWineRow[] {
   return [...rows].sort((a, b) => {
     if (primary.key !== 'none') {
-      const primaryCmp = compareByCriterion(a, b, primary.key, primary.dir)
+      const primaryCmp = compareByCriterion(a, b, primary.key, primary.dir, styleOffsets)
       if (primaryCmp !== 0) return primaryCmp
     }
 
     if (secondary.key !== 'none' && secondary.key !== primary.key) {
-      return compareByCriterion(a, b, secondary.key, secondary.dir)
+      return compareByCriterion(a, b, secondary.key, secondary.dir, styleOffsets)
     }
 
     return 0

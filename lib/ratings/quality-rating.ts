@@ -1,7 +1,7 @@
 /**
  * Server-side Vivino → site quality star mapping.
  * Lookup rows live in `vivino_star_lookup`; this module applies the rules
- * and computes effective quality (override ?? calculated).
+ * and computes effective quality (override ?? calculated + style offset).
  */
 
 export type VivinoStarLookupTable = Record<string, number>
@@ -31,9 +31,33 @@ export const DEFAULT_VIVINO_STAR_LOOKUP: VivinoStarLookupTable = {
   '5.0': 5,
 }
 
+export type StyleQualityOffsetEntry = {
+  style: string
+  offset: number
+}
+
+/** Lowercase style → offset. */
+export type StyleQualityOffsetTable = Record<string, number>
+
+/** Seed / default styles — matches migration 023. */
+export const DEFAULT_STYLE_QUALITY_OFFSETS: readonly StyleQualityOffsetEntry[] = [
+  { style: 'Red', offset: 0 },
+  { style: 'White', offset: 0 },
+  { style: 'Rosé', offset: 0 },
+  { style: 'Sparkling', offset: 0 },
+  { style: 'Sweet Red', offset: 0 },
+  { style: 'Sweet White', offset: 0 },
+  { style: 'Sweet Rosé', offset: 0 },
+  { style: 'Desert Wine', offset: 0 },
+]
+
+export const DEFAULT_STYLE_QUALITY_OFFSET_TABLE: StyleQualityOffsetTable =
+  styleOffsetsToTable(DEFAULT_STYLE_QUALITY_OFFSETS)
+
 export type QualityRatingFields = {
   quality_rating?: number | string | null
   quality_rating_override?: number | string | null
+  style?: string | null
 }
 
 type LookupRow = {
@@ -78,13 +102,69 @@ export function vivinoToQualityRating(
   return 0
 }
 
-/** Site-facing quality: override wins when set. */
+/** Clamp to 0–5 and snap to 0.25 steps. */
+export function clampQualityStars(value: number): number {
+  const clamped = Math.min(5, Math.max(0, value))
+  return Math.round(clamped * 4) / 4
+}
+
+/** Validate style offset: -5..5 in 0.25 increments. */
+export function isValidStyleQualityOffset(value: number): boolean {
+  if (!Number.isFinite(value) || value < -5 || value > 5) return false
+  const steps = value * 4
+  return Math.abs(steps - Math.round(steps)) < 1e-9
+}
+
+export function styleOffsetsToTable(
+  entries: readonly StyleQualityOffsetEntry[],
+): StyleQualityOffsetTable {
+  const table: StyleQualityOffsetTable = {}
+  for (const row of entries) {
+    const key = String(row.style ?? '')
+      .trim()
+      .toLowerCase()
+    if (!key) continue
+    const offset = parseRatingNumber(row.offset)
+    if (offset == null) continue
+    table[key] = offset
+  }
+  return table
+}
+
+export function styleOffsetFor(
+  style: string | null | undefined,
+  table?: StyleQualityOffsetTable | null,
+): number {
+  if (!table) return 0
+  const key = style?.trim().toLowerCase()
+  if (!key) return 0
+  const offset = table[key]
+  return offset != null && Number.isFinite(offset) ? offset : 0
+}
+
+/** Apply style offset to a calculated quality rating; clamps to 0–5 / 0.25. */
+export function applyStyleQualityOffset(
+  base: number,
+  style: string | null | undefined,
+  table?: StyleQualityOffsetTable | null,
+): number {
+  return clampQualityStars(base + styleOffsetFor(style, table))
+}
+
+/**
+ * Site-facing quality:
+ * - override wins when set (no style modifier)
+ * - else calculated quality_rating + style offset
+ */
 export function effectiveQualityRating(
   wine: QualityRatingFields,
+  styleOffsets?: StyleQualityOffsetTable | null,
 ): number | null {
   const override = parseRatingNumber(wine.quality_rating_override)
   if (override != null) return override
-  return parseRatingNumber(wine.quality_rating)
+  const base = parseRatingNumber(wine.quality_rating)
+  if (base == null) return null
+  return applyStyleQualityOffset(base, wine.style, styleOffsets)
 }
 
 /** Validate admin override: 0–5 in 0.25 increments (or null to clear). */
@@ -123,6 +203,41 @@ export async function loadLookupTable(
     return { ...DEFAULT_VIVINO_STAR_LOOKUP }
   }
   return table
+}
+
+export async function loadStyleQualityOffsets(
+  client: LookupClient,
+): Promise<StyleQualityOffsetEntry[]> {
+  const { data, error } = await client
+    .from('style_quality_offsets')
+    .select('style, offset')
+    .order('style', { ascending: true })
+
+  if (error) {
+    throw new Error(`Failed to load style_quality_offsets: ${error.message}`)
+  }
+
+  const rows: StyleQualityOffsetEntry[] = []
+  for (const row of data ?? []) {
+    const style = String(row.style ?? '').trim()
+    const offset = parseRatingNumber(row.offset)
+    if (!style || offset == null) continue
+    rows.push({ style, offset })
+  }
+
+  if (rows.length === 0) return [...DEFAULT_STYLE_QUALITY_OFFSETS]
+  return rows
+}
+
+/** Load style offsets for public pages; falls back to defaults on any failure. */
+export async function loadStyleQualityOffsetsOrDefault(
+  client: LookupClient,
+): Promise<StyleQualityOffsetEntry[]> {
+  try {
+    return await loadStyleQualityOffsets(client)
+  } catch {
+    return [...DEFAULT_STYLE_QUALITY_OFFSETS]
+  }
 }
 
 /** Format star rating for display. */

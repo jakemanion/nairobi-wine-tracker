@@ -16,10 +16,13 @@ import {
   type StoreListingRecord,
 } from '@/lib/store-listings'
 import {
+  DEFAULT_STYLE_QUALITY_OFFSETS,
   isValidQualityOverride,
+  isValidStyleQualityOffset,
   loadLookupTable,
   parseRatingNumber,
   vivinoToQualityRating,
+  type StyleQualityOffsetEntry,
   type VivinoStarLookupTable,
 } from '@/lib/ratings/quality-rating'
 import {
@@ -351,6 +354,103 @@ export async function adminSaveVivinoStarLookup(
 
   revalidateWinePages()
   return { updatedWines: recompute.updated }
+}
+
+export async function adminLoadStyleQualityOffsets(): Promise<
+  | { entries: StyleQualityOffsetEntry[]; error?: undefined }
+  | { entries?: undefined; error: string }
+> {
+  const access = await requireAdminAccess()
+  if (!access.ok) return { error: access.error }
+
+  const { client, configError } = getAdminClient()
+  if (!client) return { error: configError! }
+
+  const { data, error } = await client
+    .from('style_quality_offsets')
+    .select('style, offset')
+    .order('style', { ascending: true })
+
+  if (error) return { error: error.message }
+
+  const entries: StyleQualityOffsetEntry[] = []
+  for (const row of data ?? []) {
+    const style = String(row.style ?? '').trim()
+    const offset = parseRatingNumber(row.offset)
+    if (!style || offset == null) continue
+    entries.push({ style, offset })
+  }
+
+  return {
+    entries: entries.length > 0 ? entries : [...DEFAULT_STYLE_QUALITY_OFFSETS],
+  }
+}
+
+export async function adminSaveStyleQualityOffsets(
+  entries: StyleQualityOffsetEntry[],
+): Promise<{ saved: number; error?: string }> {
+  const access = await requireAdminAccess()
+  if (!access.ok) return { saved: 0, error: access.error }
+
+  const { client, configError } = getAdminClient()
+  if (!client) return { saved: 0, error: configError! }
+
+  if (!Array.isArray(entries) || entries.length === 0) {
+    return { saved: 0, error: 'Style offsets cannot be empty.' }
+  }
+
+  const seen = new Set<string>()
+  const normalized: StyleQualityOffsetEntry[] = []
+  for (const entry of entries) {
+    const style = String(entry.style ?? '').trim()
+    if (!style) {
+      return { saved: 0, error: 'Each row needs a style name.' }
+    }
+    const key = style.toLowerCase()
+    if (seen.has(key)) {
+      return { saved: 0, error: `Duplicate style "${style}".` }
+    }
+    seen.add(key)
+    const offset = parseRatingNumber(entry.offset)
+    if (offset == null || !isValidStyleQualityOffset(offset)) {
+      return {
+        saved: 0,
+        error: `Invalid offset for ${style} (need -5..5 in 0.25 steps).`,
+      }
+    }
+    normalized.push({ style, offset })
+  }
+
+  const now = new Date().toISOString()
+  const { error: upsertError } = await client.from('style_quality_offsets').upsert(
+    normalized.map((row) => ({
+      style: row.style,
+      offset: row.offset,
+      updated_at: now,
+    })),
+    { onConflict: 'style' },
+  )
+  if (upsertError) return { saved: 0, error: upsertError.message }
+
+  const keepStyles = new Set(normalized.map((row) => row.style))
+  const { data: existing, error: existingError } = await client
+    .from('style_quality_offsets')
+    .select('style')
+  if (existingError) return { saved: 0, error: existingError.message }
+
+  const toDelete = (existing ?? [])
+    .map((row) => String(row.style ?? '').trim())
+    .filter((style) => style && !keepStyles.has(style))
+  if (toDelete.length > 0) {
+    const { error: deleteError } = await client
+      .from('style_quality_offsets')
+      .delete()
+      .in('style', toDelete)
+    if (deleteError) return { saved: 0, error: deleteError.message }
+  }
+
+  revalidateWinePages()
+  return { saved: normalized.length }
 }
 
 export async function adminLoadValueScoreAnchors(): Promise<

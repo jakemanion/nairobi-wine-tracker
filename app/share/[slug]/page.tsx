@@ -3,6 +3,10 @@ import { SharedWineList } from '@/components/preview/shared-wine-list'
 import { PreviewThemeProvider } from '@/components/preview/preview-theme-context'
 import { getPreviewSession } from '@/lib/auth/preview-session'
 import { getMyOpenReportedWineIds } from '@/lib/reports/report-actions'
+import {
+  loadStyleQualityOffsetsOrDefault,
+  styleOffsetsToTable,
+} from '@/lib/ratings/quality-rating'
 import { loadValueScoreAnchorsOrDefault } from '@/lib/ratings/value-anchors'
 import { isAdminUserId } from '@/lib/user'
 import { loadSharedListPageData } from '@/lib/share/load-shared-list'
@@ -18,14 +22,16 @@ export default async function SharePage({ params }: SharePageProps) {
   const { slug } = await params
   const session = await getPreviewSession()
   const supabase = createServerReadClient()
-  const [data, reportedResult, valueAnchors] = await Promise.all([
+  const [data, reportedResult, valueAnchors, styleOffsetEntries] = await Promise.all([
     loadSharedListPageData({
       slug,
       viewerUserId: session.isLoggedIn ? session.userId : null,
     }),
     getMyOpenReportedWineIds(),
     loadValueScoreAnchorsOrDefault(supabase),
+    loadStyleQualityOffsetsOrDefault(supabase),
   ])
+  const styleOffsets = styleOffsetsToTable(styleOffsetEntries)
 
   if (!data) {
     return (
@@ -72,6 +78,7 @@ export default async function SharePage({ params }: SharePageProps) {
         userEmail={session.userEmail ?? ''}
         reportedWineIds={reportedResult.wineIds}
         valueAnchors={valueAnchors}
+        styleOffsets={styleOffsets}
       />
     </PreviewThemeProvider>
   )

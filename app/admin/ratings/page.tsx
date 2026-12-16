@@ -1,12 +1,15 @@
 import Link from 'next/link'
 import {
+  adminLoadStyleQualityOffsets,
   adminLoadValueScoreAnchors,
   adminLoadVivinoStarLookup,
 } from '@/app/admin/actions'
 import { getOpenReportCounts } from '@/app/admin/report-actions'
 import { AdminRatingsPanel } from '@/components/admin-ratings-panel'
+import { AdminStyleQualityOffsetsPanel } from '@/components/admin-style-quality-offsets-panel'
 import { AdminValueCalibrationPanel } from '@/components/admin-value-calibration-panel'
 import { ADMIN_UNAUTHORIZED_MESSAGE, getSessionUserId, isActorAdmin } from '@/lib/auth/admin'
+import { DEFAULT_STYLE_QUALITY_OFFSETS } from '@/lib/ratings/quality-rating'
 import { DEFAULT_VALUE_SCORE_ANCHORS } from '@/lib/ratings/value-anchors'
 
 export const dynamic = 'force-dynamic'
@@ -36,9 +39,10 @@ export default async function AdminRatingsPage() {
     )
   }
 
-  const [lookupResult, anchorsResult, openReportCounts] = await Promise.all([
+  const [lookupResult, anchorsResult, styleOffsetsResult, openReportCounts] = await Promise.all([
     adminLoadVivinoStarLookup(),
     adminLoadValueScoreAnchors(),
+    adminLoadStyleQualityOffsets(),
     getOpenReportCounts(),
   ])
 
@@ -47,6 +51,8 @@ export default async function AdminRatingsPage() {
   const loadError = lookupResult.error
   const anchors = anchorsResult.anchors ?? [...DEFAULT_VALUE_SCORE_ANCHORS]
   const anchorsError = anchorsResult.error
+  const styleOffsets = styleOffsetsResult.entries ?? [...DEFAULT_STYLE_QUALITY_OFFSETS]
+  const styleOffsetsError = styleOffsetsResult.error
 
   return (
     <main
@@ -118,6 +124,15 @@ export default async function AdminRatingsPage() {
               initialAnchors={anchors}
               savedLookupEntries={entries}
             />
+          )}
+        </section>
+
+        <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <h2 style={{ margin: 0, fontSize: 15 }}>Type quality offsets</h2>
+          {styleOffsetsError ? (
+            <p style={{ color: '#c05050', margin: 0 }}>{styleOffsetsError}</p>
+          ) : (
+            <AdminStyleQualityOffsetsPanel initialEntries={styleOffsets} />
           )}
         </section>
 

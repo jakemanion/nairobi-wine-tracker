@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react'
 import { MobileV2WineList } from '@/components/mobile-v2/mobile-v2-wine-list'
 import { PreviewWineList } from '@/components/preview/preview-wine-list'
 import { MOBILE_VIEWPORT_QUERY } from '@/lib/is-mobile-user-agent'
+import type { StyleQualityOffsetTable } from '@/lib/ratings/quality-rating'
 import type { ValueScoreAnchor } from '@/lib/ratings/value-anchors'
 import type { WineRow } from '@/components/wine-table'
 
@@ -16,6 +17,7 @@ type HomeWineExperienceProps = {
   userEmail: string
   reportedWineIds?: string[]
   valueAnchors?: ValueScoreAnchor[]
+  styleOffsets?: StyleQualityOffsetTable
   /** SSR hint from User-Agent so the first paint matches the device class. */
   initialIsMobile: boolean
 }

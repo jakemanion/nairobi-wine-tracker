@@ -1,4 +1,7 @@
-import { effectiveQualityRating } from '@/lib/ratings/quality-rating'
+import {
+  effectiveQualityRating,
+  type StyleQualityOffsetTable,
+} from '@/lib/ratings/quality-rating'
 import {
   DEFAULT_VALUE_SCORE_ANCHOR_TABLES,
   anchorsToTables,
@@ -98,13 +101,15 @@ export function withComputedValueScore<
   T extends {
     quality_rating?: string | number | null
     quality_rating_override?: string | number | null
+    style?: string | null
     store_listings?: PriceListing[] | null
   },
 >(
   wine: T,
   anchors?: readonly ValueScoreAnchor[] | ValueScoreAnchorTables | null,
+  styleOffsets?: StyleQualityOffsetTable | null,
 ): T & { valueScore: number | null } {
-  const rating = effectiveQualityRating(wine)
+  const rating = effectiveQualityRating(wine, styleOffsets)
   const priceKES = minWinePriceKES(wine.store_listings)
 
   return {

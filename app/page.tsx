@@ -36,6 +36,7 @@ export default async function Home() {
         wines={data.wines}
         reportedWineIds={data.reportedWineIds}
         valueAnchors={data.valueAnchors}
+        styleOffsets={data.styleOffsets}
       />
     </PreviewThemeProvider>
   )

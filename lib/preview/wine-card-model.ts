@@ -1,7 +1,10 @@
 import type { WineRow } from '@/components/wine-table'
 import { calculateValueScore, minWinePriceKES } from '@/lib/calculate-value-score'
 import { formatGrapeVarieties } from '@/lib/grape-varieties'
-import { effectiveQualityRating } from '@/lib/ratings/quality-rating'
+import {
+  effectiveQualityRating,
+  type StyleQualityOffsetTable,
+} from '@/lib/ratings/quality-rating'
 import type { ValueScoreAnchor, ValueScoreAnchorTables } from '@/lib/ratings/value-anchors'
 import { sanitizeHttpUrl } from '@/lib/safe-http-url'
 import { resolveWineDisplayImage } from '@/lib/wine-images'
@@ -98,6 +101,7 @@ function parseListingPrice(value: string | number | null | undefined): number | 
 export function toPreviewWineCard(
   wine: WineRow,
   anchors?: readonly ValueScoreAnchor[] | ValueScoreAnchorTables | null,
+  styleOffsets?: StyleQualityOffsetTable | null,
 ): PreviewWineCardData {
   const prices = (wine.store_listings ?? [])
     .map((listing) => {
@@ -114,7 +118,7 @@ export function toPreviewWineCard(
 
   const style = wine.style?.trim() || null
   const vivinoRating = ratingNum(wine.vivino_rating)
-  const qualityRating = effectiveQualityRating(wine)
+  const qualityRating = effectiveQualityRating(wine, styleOffsets)
   const priceKES = minWinePriceKES(
     prices.map((p) => ({ current_price_ksh: p.price })),
   )

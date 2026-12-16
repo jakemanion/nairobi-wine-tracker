@@ -20,6 +20,7 @@ import { usePreviewTheme } from '@/components/preview/preview-theme-context'
 import { SiteFooter } from '@/components/site-footer'
 import type { WineReview, WineRow } from '@/components/wine-table'
 import { toPreviewWineCard } from '@/lib/preview/wine-card-model'
+import type { StyleQualityOffsetTable } from '@/lib/ratings/quality-rating'
 import type { ValueScoreAnchor } from '@/lib/ratings/value-anchors'
 import { createWineSearchIndex, hasActiveWineSearch, searchWinesFromIndex } from '@/lib/wine-search'
 
@@ -38,6 +39,7 @@ type SharedWineListProps = {
   userEmail: string
   reportedWineIds?: string[]
   valueAnchors?: ValueScoreAnchor[]
+  styleOffsets?: StyleQualityOffsetTable
 }
 
 function updateWineReview(
@@ -63,6 +65,7 @@ export function SharedWineList({
   userEmail,
   reportedWineIds = [],
   valueAnchors,
+  styleOffsets,
 }: SharedWineListProps) {
   const { colors, visualStyle } = usePreviewTheme()
   const [wines, setWines] = useState<DisplayWineRow[]>(initialWines)
@@ -76,8 +79,8 @@ export function SharedWineList({
   }, [wines, searchIndex, searchQuery])
 
   const previewWines = useMemo(
-    () => searched.map((wine) => toPreviewWineCard(wine, valueAnchors)),
-    [searched, valueAnchors],
+    () => searched.map((wine) => toPreviewWineCard(wine, valueAnchors, styleOffsets)),
+    [searched, styleOffsets, valueAnchors],
   )
 
   const winesById = useMemo(() => {

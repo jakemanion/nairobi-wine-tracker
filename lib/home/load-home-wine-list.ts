@@ -1,6 +1,11 @@
 import type { WineReview, WineRow } from '@/components/wine-table'
 import { getPreviewSession } from '@/lib/auth/preview-session'
 import {
+  loadStyleQualityOffsetsOrDefault,
+  styleOffsetsToTable,
+  type StyleQualityOffsetTable,
+} from '@/lib/ratings/quality-rating'
+import {
   loadValueScoreAnchorsOrDefault,
   type ValueScoreAnchor,
 } from '@/lib/ratings/value-anchors'
@@ -31,6 +36,7 @@ export type HomeWineListData = {
   wines: WineRow[]
   reportedWineIds: string[]
   valueAnchors: ValueScoreAnchor[]
+  styleOffsets: StyleQualityOffsetTable
   errorMessage: string | null
 }
 
@@ -124,14 +130,21 @@ export async function loadHomeWineList(): Promise<HomeWineListData> {
       )
     : null
 
-  const [{ data: wines, error: winesError }, reviewsResult, reportedResult, valueAnchors] =
-    await Promise.all([
-      winesQuery,
-      reviewsQuery ?? Promise.resolve({ data: [] as UserReview[], error: null }),
-      getMyOpenReportedWineIds(),
-      loadValueScoreAnchorsOrDefault(supabase),
-    ])
+  const [
+    { data: wines, error: winesError },
+    reviewsResult,
+    reportedResult,
+    valueAnchors,
+    styleOffsetEntries,
+  ] = await Promise.all([
+    winesQuery,
+    reviewsQuery ?? Promise.resolve({ data: [] as UserReview[], error: null }),
+    getMyOpenReportedWineIds(),
+    loadValueScoreAnchorsOrDefault(supabase),
+    loadStyleQualityOffsetsOrDefault(supabase),
+  ])
 
+  const styleOffsets = styleOffsetsToTable(styleOffsetEntries)
   const error = winesError ?? reviewsResult.error
   const reviews = (reviewsResult.data ?? []) as UserReview[]
   const reportedWineIds = reportedResult.wineIds
@@ -146,6 +159,7 @@ export async function loadHomeWineList(): Promise<HomeWineListData> {
       wines: [],
       reportedWineIds: [],
       valueAnchors,
+      styleOffsets,
       errorMessage: error.message,
     }
   }
@@ -163,6 +177,7 @@ export async function loadHomeWineList(): Promise<HomeWineListData> {
     wines: wineRows,
     reportedWineIds,
     valueAnchors,
+    styleOffsets,
     errorMessage: null,
   }
 }

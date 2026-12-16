@@ -1,6 +1,9 @@
 import { minWinePriceKES } from '@/lib/calculate-value-score'
 import { listGrapeVarieties } from '@/lib/grape-varieties'
-import { effectiveQualityRating } from '@/lib/ratings/quality-rating'
+import {
+  effectiveQualityRating,
+  type StyleQualityOffsetTable,
+} from '@/lib/ratings/quality-rating'
 import type { WineRow } from '@/components/wine-table'
 
 export type WishlistFilterValue = 'unset' | 0 | 1
@@ -402,7 +405,11 @@ export function countActiveFilters(filters: WineFilters): number {
   return count
 }
 
-export function filterWines<T extends WineRow>(wines: T[], filters: WineFilters): T[] {
+export function filterWines<T extends WineRow>(
+  wines: T[],
+  filters: WineFilters,
+  styleOffsets?: StyleQualityOffsetTable | null,
+): T[] {
   const priceMin = parseBound(filters.priceMin)
   const priceMax = parseBound(filters.priceMax)
   const vivinoMin = parseBound(filters.vivinoMin)
@@ -420,8 +427,8 @@ export function filterWines<T extends WineRow>(wines: T[], filters: WineFilters)
     if (priceMin != null && (price == null || price < priceMin)) return false
     if (priceMax != null && (price == null || price > priceMax)) return false
 
-    // vivinoMin/Max store site quality-star thresholds (stored effective rating)
-    const starRating = effectiveQualityRating(wine)
+    // vivinoMin/Max store site quality-star thresholds (effective rating + style offset)
+    const starRating = effectiveQualityRating(wine, styleOffsets)
     if (vivinoMin != null && (starRating == null || starRating < vivinoMin)) return false
     if (vivinoMax != null && (starRating == null || starRating > vivinoMax)) return false
 
